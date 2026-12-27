@@ -89,7 +89,9 @@ final class Catalog {
             Home home=Link.ui;
             ComponentName component=allowed.get(pkg);
             boolean opened=false;
-            if(component!=null && home!=null && home.hasWindowFocus()){
+            if(component!=null && Control.active(link)){
+                try{Control.service.startActivity(Intent.makeMainActivity(component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));opened=true;}catch(RuntimeException ignored){}
+            }else if(component!=null && home!=null && home.hasWindowFocus()){
                 try{
                     home.startActivity(Intent.makeMainActivity(component));
                     opened=true;

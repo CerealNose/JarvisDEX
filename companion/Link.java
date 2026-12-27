@@ -80,6 +80,7 @@ final class Link {
     int type=in.readUnsignedByte(),n=in.readInt();
     if(n<0||n>LIMIT+512)throw new IOException();
     if(type==0&&n==0){send(0,new byte[0]);continue;}
+    if(type==13&&n>0&&n<=512){byte[] cmd=new byte[n];in.readFully(cmd);Control.receive(this,cmd);continue;}
     if(type==9&&n>0&&n<=255){
      byte[] id=new byte[n];in.readFully(id);
      catalog.request(new String(id,"UTF-8"));continue;
@@ -100,7 +101,7 @@ final class Link {
  void end(String reason){
   try{if(listener!=null)listener.close();}catch(Exception ignored){}
   try{if(socket!=null)socket.close();}catch(Exception ignored){}
-  connected=false;
+  connected=false;if(Control.owner==this){Control.owner=null;Control.token=null;}
   synchronized(Link.class){
    if(live!=this)return;live=null;
    context.stopService(new Intent(context,Session.class));

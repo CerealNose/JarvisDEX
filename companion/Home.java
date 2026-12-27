@@ -22,6 +22,7 @@ import com.google.zxing.qrcode.QRCodeReader;
 public class Home extends Activity {
  LinearLayout box;
  TextView address,state,help;
+ Button control;Link asking;EditText pad;
  Button pair,share,send,save,discard,leave,desktop;
  Camera camera;
  TextureView preview;
@@ -55,8 +56,27 @@ public class Home extends Activity {
    Link l=Link.live;if(l==null||!l.connected)return;
    if(l.catalog.enabled()){l.catalog.stop();return;}
    new AlertDialog.Builder(this).setTitle("Share your apps with this PC?")
-    .setMessage("JarvisDEX will send launcher names, package IDs and icons to the paired PC for this session. PC shortcuts can open these apps on your phone while JarvisDEX is in front. An active Wi-Fi service keeps the connection open until you stop sharing or disconnect. Screen sharing is separate.")
+    .setMessage("JarvisDEX will send launcher names, package IDs and icons to the paired PC for this session. PC shortcuts can open these apps on your phone while JarvisDEX is in front or PC control is active. An active Wi-Fi service keeps the connection open until you stop sharing or disconnect. Screen sharing is separate.")
     .setNegativeButton("Cancel",null).setPositiveButton("Share apps",(dialog,which)->{if(l==Link.live)l.catalog.start();}).show();
+  });
+  control=button("PC control",mint,v->{
+   if(Link.sharing){Control.stop();return;}
+   Link target=Link.live;if(target==null||!target.connected)return;
+   boolean setup=Control.service==null;
+   new AlertDialog.Builder(this).setTitle(setup?"Set up PC control":"Allow this paired PC to control your phone?")
+    .setMessage(setup?"Enable JarvisDEX PC control under Accessibility, then return and tap PC control again. This permission allows taps and typing. Control requires separate approval each session.":"This PC can see the entire screen, tap, type and switch apps while sharing. Use only with a trusted PC. Avoid passwords and private apps. Stop sharing or lock the phone to end control. Expires after 30 minutes.")
+    .setNegativeButton("Cancel",null).setPositiveButton(setup?"Accessibility":"Allow this session",(d,w)->{
+     if(setup){startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS));return;}
+     if(target!=Link.live||!target.connected)return;
+     asking=target;MediaProjectionManager m=getSystemService(MediaProjectionManager.class);
+     startActivityForResult(Build.VERSION.SDK_INT>=34?m.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay()):m.createScreenCaptureIntent(),14);
+    }).show();
+  });
+  pad=new EditText(this);pad.setSingleLine(true);pad.setHint("Test keyboard here");pad.setTextColor(Color.WHITE);box.addView(pad);
+  pad.addTextChangedListener(new android.text.TextWatcher(){
+   public void beforeTextChanged(CharSequence s,int a,int b,int c){}
+   public void afterTextChanged(android.text.Editable e){}
+   public void onTextChanged(CharSequence s,int a,int b,int c){if("Jarvis42".contentEquals(s)&&Control.active(Link.live))Control.report(Link.live,2);}
   });
   share=button("Share screen",lilac,v->{
    if(Link.sharing)stopService(new Intent(this,Projection.class));
@@ -69,7 +89,7 @@ public class Home extends Activity {
   });
   discard=button("Discard file",0xff37334d,v->{Link.incoming=null;Link.show("File discarded");});
   leave=button("Disconnect",0xff493044,v->{Link l=Link.live;if(l!=null)l.end("Disconnected");});
-  label("Screen sharing is view-only. Use your phone for input. No USB debugging needed. Files up to 16 MiB.",13,muted,18);
+  label("PC control allows taps and typing while sharing. Plain screen sharing stays view-only. No USB debugging needed. Files up to 16 MiB.",13,muted,18);
  }
  protected void onResume(){super.onResume();Link.ui=this;render();}
  protected void onPause(){super.onPause();stopScan();Link.ui=null;}
@@ -81,6 +101,10 @@ public class Home extends Activity {
   pair.setVisibility(l==null?0:8);pair.setText(scanning?"Cancel scan":"Scan pairing code");
   desktop.setVisibility(ok?0:8);
   if(ok){desktop.setEnabled(!l.catalog.loading());desktop.setText(l.catalog.loading()?"Sending icons…":l.catalog.enabled()?"Stop sharing app icons":"Share app icons");}
+  boolean remote=Control.active(l);
+  control.setVisibility(ok&&(!Link.sharing||remote)?0:8);control.setText(remote?"Stop PC control":"PC control");
+  pad.setVisibility(remote?0:8);if(!remote&&pad.length()>0)pad.setText("");
+  if(remote)help.setText("PC control active. Stop here or lock the phone to end control.");
   share.setVisibility(ok?0:8);share.setText(Link.sharing?"Stop sharing":"Share screen");send.setVisibility(ok?0:8);leave.setVisibility(l==null?8:0);
   byte[] data=Link.incoming;save.setVisibility(data==null?8:0);discard.setVisibility(data==null?8:0);
   if(data!=null)save.setText("Save  •  "+filename(data));
@@ -129,6 +153,7 @@ public class Home extends Activity {
  protected void onActivityResult(int request,int result,Intent data){
   super.onActivityResult(request,result,data);if(result!=RESULT_OK||data==null)return;
   Link l=Link.live;
+  if(request==14){if(l!=null&&l==asking&&l.connected&&Control.service!=null){Projection.pending=l;startForegroundService(new Intent(this,Projection.class).putExtra("remote",true).putExtra("capture",data));}asking=null;return;}
   if(request==10&&l!=null&&l.connected){startForegroundService(new Intent(this,Projection.class).putExtra("capture",data));return;}
   Uri u=data.getData();if(u==null)return;
   new Thread(()->{
@@ -148,3 +173,4 @@ public class Home extends Activity {
   }).start();
  }
 }
+
