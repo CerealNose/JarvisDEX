@@ -8,7 +8,15 @@ Open Android apps in resizable windows on your PC over USB. Your phone runs the 
 
 ![JarvisDEX desktop with labelled Android shortcuts and a taskbar](docs/desktop.png)
 
-**Upgrading from a wireless preview?** Exit JarvisDEX from the Windows tray and extract 3.1 into a fresh folder. This release is USB only. No companion APK, QR pairing or accessibility permission is needed. If you enabled JarvisDEX PC control, turn it off in Android Accessibility. You can uninstall the companion.
+## Quick start
+
+1. Install the [.NET 8 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) if you don't have it.
+2. [Download JarvisDEX](https://github.com/CerealNose/JarvisDEX/releases/latest/download/JarvisDEX-win-x64.zip), right-click the ZIP and choose **Extract All**.
+3. Turn on **USB debugging** on your phone and connect it with a USB data cable.
+4. Open `JarvisDEX.exe` and follow the setup guide. If Windows shows a warning, see [Windows protected your PC](#windows-protected-your-pc).
+5. Tap **Allow** on your phone, choose it in the guide and select **Open desktop**. Click an app to open it in its own window.
+
+New to USB debugging? The [full setup steps](#set-up-in-three-steps) explain where to find it.
 
 ## What you need
 
@@ -19,13 +27,28 @@ Open Android apps in resizable windows on your PC over USB. Your phone runs the 
 
 ## Set up in three steps
 
-1. **Prepare the PC.** Extract the entire release ZIP into a writable folder and run `JarvisDEX.exe`. The executable is unsigned. Verify the release ZIP with the SHA-256 on the release page before opening it. The setup wizard offers to download the official Windows x64 scrcpy archive. It verifies a pinned SHA-256 before extracting the runtime beside JarvisDEX.
+1. **Prepare the PC.** Extract the entire release ZIP into a writable folder and run `JarvisDEX.exe`. The app is unsigned, so [Windows may show a warning](#windows-protected-your-pc). The setup wizard offers to download the official Windows x64 scrcpy archive. It verifies a pinned SHA-256 before extracting the runtime beside JarvisDEX.
 2. **Connect the phone.** Enable [Developer options and USB debugging](https://developer.android.com/studio/debug/dev-options). Usually this means tapping **Build number** seven times under **About phone**. Xiaomi devices can use the OS version instead. Unlock the phone, connect the cable and approve the debugging prompt only for a trusted computer.
 3. **Choose the device.** Select your phone in the wizard and choose **Use this phone**, then **Open desktop**. If multiple phones are connected, check the last four characters of the serial number. The selection stays local. Run the wizard again from **Settings → Quick setup / choose phone**.
 
 ![Interactive setup with the scrcpy download option](docs/setup.png)
 
 For an offline installation, extract the contents of the official scrcpy 5.2 Windows x64 ZIP into a folder named `runtime` beside JarvisDEX.exe. The expected files include `runtime/adb.exe`, `runtime/scrcpy.exe` and `runtime/scrcpy-server`.
+
+### Windows protected your PC
+
+Windows can show this message because JarvisDEX is not signed with a paid certificate. Check that your download is the real one before you continue:
+
+1. Open PowerShell in the folder that contains the ZIP and run:
+
+   ```powershell
+   Get-FileHash .\JarvisDEX-win-x64.zip
+   ```
+
+2. Compare the result with the SHA-256 on the [release page](https://github.com/CerealNose/JarvisDEX/releases/latest). Capital and small letters don't matter.
+3. If they match, choose **More info**, then **Run anyway**. If they don't match, delete the file and download it again from this page.
+
+Some work or school PCs block unsigned apps completely. JarvisDEX can't run there unless the administrator allows it.
 
 ## Avoid repeated unlocks
 
@@ -59,6 +82,12 @@ The screenshots use a sample layout with default shortcuts. Your icons and app n
 | Auto-open on connection | Enable **Settings → Start at Windows sign-in**. The X hides the launcher in the tray. Double-click the tray icon to return, or choose Exit to stop monitoring. |
 
 Use Windows Snap to arrange the separate app windows. Start at 720p with one app on lower-powered phones. Some apps move their existing task between displays. Save your work before unplugging, since Android may close or move a task when a display goes away.
+
+## Upgrading
+
+Choose **Exit** from the JarvisDEX tray icon, then extract the new version into a fresh folder. The setup guide will offer to download scrcpy again. To skip that, copy the `runtime` folder from your old version. Your shortcuts and settings are kept. If you use **Start at Windows sign-in**, turn it off and on again in the new version so Windows opens the right copy.
+
+If you used a wireless preview (version 2), JarvisDEX is now USB only. Turn off JarvisDEX PC control in Android Accessibility, then uninstall the companion app from your phone.
 
 ## Privacy and limitations
 
