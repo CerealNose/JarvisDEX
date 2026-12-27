@@ -147,7 +147,7 @@ public partial class PanelWindow : Window
     void ShowMirror(object s, RoutedEventArgs e) => Launch("mirror", "Phone");
     async void Launch(string k, string name)
     {
-        HideStart(); if (!ready || settingUp) return;
+        HideStart(); if(wireless){await OpenPhoneApp(k);return;} if (!ready || settingUp) return;
         if (sessions.TryGetValue(k, out var old) && !old.HasExited) { old.Refresh(); var h = old.MainWindowHandle; if (h != IntPtr.Zero) { ShowWindow(h, 9); SetForegroundWindow(h); } return; }
         var args = new List<string> { "-s", Device, "--no-clipboard-autosync", "--no-audio", "--max-fps=60", "--video-bit-rate=10M", "--window-title=" + name + "  |  JarvisDEX", "--push-target=/sdcard/Download/" };
         if (k != "mirror") { args.Add("--new-display=" + sizes[res]); args.Add("--start-app=" + k); args.Add("--no-vd-destroy-content"); args.Add(res == 3 ? "--window-height=680" : "--window-width=" + Math.Min(1100, (int)(SystemParameters.WorkArea.Width * .77))); }

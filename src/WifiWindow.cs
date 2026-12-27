@@ -24,7 +24,7 @@ public partial class PanelWindow
         if (wireless && !settingUp) ShowPanel(); else ChooseWifi();
     }
 }
-public class WifiWindow : Window
+public partial class WifiWindow : Window
 {
     const int Limit = 16 * 1024 * 1024;
     readonly TextBlock info = new(), guide = new(), counter = new();
@@ -98,7 +98,7 @@ public class WifiWindow : Window
     }
     void Reset(string status)
     {
-        generation++; client?.Dispose(); stream = null; cert?.Dispose(); linked = false;
+        generation++; client?.Dispose(); stream = null; cert?.Dispose(); linked = false; ClearCatalog();
         pairing.Visibility = Visibility.Visible; preview.Source = null; info.Text = status; frames = 0; counter.Text = "";
         send.Visibility = disconnect.Visibility = Visibility.Collapsed; save.Visibility = pending == null ? Visibility.Collapsed : Visibility.Visible;
         refresh.IsEnabled = connect.IsEnabled = true;
@@ -180,7 +180,16 @@ public class WifiWindow : Window
             switch (h[0])
             {
                 case 0: break;
-                case 5: if (!b.SequenceEqual(sample)) throw new IOException("Transfer check failed."); info.Text = "Paired  •  Transfer check passed. Tap Share screen on your phone."; System.Diagnostics.Trace.WriteLine("Transfer OK"); Diagnostic("Transfer check passed"); break;
+                case 6: StartCatalog();break;
+                case 7: AddIcon(b);break;
+                case 8: EndCatalog();break;
+                case 10:
+                    if(size!=1)throw new IOException();
+                    Diagnostic(b[0]==1?"Launch confirmed":"Launch unavailable");
+                    Feedback?.Invoke(b[0]==1?"Opened on phone":"Bring JarvisDEX to the front on your phone and try again.");
+                    break;
+                case 11: ClearCatalog();info.Text="App sharing stopped.";break;
+                case 5: if (!b.SequenceEqual(sample)) throw new IOException("Transfer check failed."); info.Text = "Paired  •  Transfer check passed. Tap Share app icons on your phone for the desktop."; System.Diagnostics.Trace.WriteLine("Transfer OK"); Diagnostic("Transfer check passed"); break;
                 case 1:
                     var frame = await Task.Run(() => Bitmap(b)); if (id != generation) return;
                     preview.Source = frame; frames++; if (frames == 1) info.Text = "Live screen  •  View only";

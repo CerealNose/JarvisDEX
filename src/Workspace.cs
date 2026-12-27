@@ -22,11 +22,12 @@ public partial class PanelWindow
     {
         var usb = wireless ? Visibility.Collapsed : Visibility.Visible;
         Pins.Visibility = Files.Visibility = Mirror.Visibility = Quality.Visibility = UsbRefresh.Visibility = usb;
-        All.Content = wireless ? "Wi-Fi tools" : "All apps";
+        All.Content = wireless && !PhoneApps ? "Wi-Fi tools" : "All apps";
+        if(PhoneApps){ Pins.Visibility=Files.Visibility=Visibility.Visible;Files.Content="Wi-Fi tools"; }else Files.Content="Downloads";
         Send.Content = wireless ? "Send file" : "Send files";
         Folder.ToolTip = wireless ? "Save incoming file" : "Downloads";
         if (!wireless) { FrameBox.Visibility = Visibility.Collapsed; Model.Text = "Android"; Status.Text = "Checking USB"; return; }
-        Model.Text = "Wi-Fi Share"; Status.Text = wifi?.Paired == true ? "Connected" : "Ready to pair";
+        Model.Text = PhoneApps?"Android":"Wi-Fi Share"; Status.Text = wifi?.Paired == true ? "Wi-Fi connected" : "Ready to pair";
         tray.Text = "JarvisDEX • " + Status.Text; Send.IsEnabled = wifi?.Paired == true;
     }
     void ShowPanel()
@@ -35,6 +36,8 @@ public partial class PanelWindow
         if (wifi == null)
         {
             wifi = new WifiWindow();
+            wifi.CatalogChanged=SetPhoneApps;
+            wifi.Feedback=message=>{if(message=="Opened on phone"&&wifi?.ShowingScreen==true)ShowPanel();else Say(message);};
             wifi.StateUpdate = () => { if (wireless) { ConfigureMode(); Draw(); } };
             var inner = wifi.Content; wifi.Content = null; WifiBody.Content = inner;
             wifi.BeginSession();
@@ -56,7 +59,7 @@ public partial class PanelWindow
     void EndPanel(object sender, RoutedEventArgs args)
     {
         if (wifi?.Pending == true && MessageBox.Show(this, "Discard the unsaved incoming file?", "Close Wi-Fi Share", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
-        wifi?.Close(); wifi = null; WifiBody.Content = null; FrameBox.Visibility = Visibility.Collapsed;
+        if(wifi!=null){wifi.CatalogChanged=null;wifi.Feedback=null;wifi.StateUpdate=null;wifi.Close();} wifi = null; SetPhoneApps(null,null); WifiBody.Content = null; FrameBox.Visibility = Visibility.Collapsed;
         if (wireless) { ConfigureMode(); Draw(); }
     }
     void MovePanel(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
