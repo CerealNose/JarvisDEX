@@ -10,7 +10,7 @@ Open Android apps in resizable windows on your PC over USB. Your phone runs the 
 
 ## Quick start
 
-1. Install the [.NET 8 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) if you don't have it.
+1. Install the [.NET 10 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) if you don't have it.
 2. [Download JarvisDEX](https://github.com/CerealNose/JarvisDEX/releases/latest/download/JarvisDEX-win-x64.zip), right-click the ZIP and choose **Extract All**.
 3. Turn on **USB debugging** on your phone and connect it with a USB data cable.
 4. Open `JarvisDEX.exe` and follow the setup guide. If Windows shows a warning, see [Windows protected your PC](#windows-protected-your-pc).
@@ -20,7 +20,7 @@ New to USB debugging? The [full setup steps](#set-up-in-three-steps) explain whe
 
 ## What you need
 
-- A 64-bit Windows PC with the [Microsoft .NET 8 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). Choose **Desktop Runtime**, which includes WPF.
+- A 64-bit Windows PC with the [Microsoft .NET 10 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). Choose **Desktop Runtime**, which includes WPF.
 - An Android phone, a USB **data** cable and a PC you trust. This version requires USB debugging. No root, bootloader unlock or Shizuku service is needed.
 - A network connection for the first download of [scrcpy 5.2](https://github.com/Genymobile/scrcpy/releases/tag/v5.2). Phone traffic uses the USB connection.
 - Tested with Windows 11 and a POCO M8 5G running Android 16. Secondary display support, hardware video encoders and manufacturer restrictions vary.
@@ -85,6 +85,8 @@ Use Windows Snap to arrange the separate app windows. Start at 720p with one app
 
 ## Upgrading
 
+Version 3.2 and later need the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). Earlier versions used .NET 8, which Microsoft no longer supports.
+
 Choose **Exit** from the JarvisDEX tray icon, then extract the new version into a fresh folder. The setup guide will offer to download scrcpy again. To skip that, copy the `runtime` folder from your old version. Your shortcuts and settings are kept. If you use **Start at Windows sign-in**, turn it off and on again in the new version so Windows opens the right copy.
 
 If you used a wireless preview (version 2), JarvisDEX is now USB only. Turn off JarvisDEX PC control in Android Accessibility, then uninstall the companion app from your phone.
@@ -115,7 +117,7 @@ ADB gives an authorized computer broad access to the phone. Do not use shared co
 
 ## Build from source
 
-Use Windows x64, PowerShell, .NET 8 SDK, JDK 17 with `javac` on PATH, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the Android SDK directory.
+Use Windows x64, PowerShell, .NET 10 SDK, JDK 17 with `javac` on PATH, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the Android SDK directory.
 
 ```powershell
 git clone https://github.com/CerealNose/JarvisDEX.git

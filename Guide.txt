@@ -5,7 +5,7 @@ No companion app or Accessibility permission is required. If upgrading, exit
 the old launcher from the tray before running the new version.
 
 FIRST CONNECTION
-Extract the ZIP to a writable folder. Install Microsoft .NET 8 Desktop Runtime
+Extract the ZIP to a writable folder. Install Microsoft .NET 10 Desktop Runtime
 (x64) if prompted, then open JarvisDEX.exe. The setup guide can download and
 verify scrcpy 5.2 with ADB. Plug in your phone with a USB data cable. Enable
 Developer options and USB debugging, then approve only your trusted PC.
