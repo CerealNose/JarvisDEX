@@ -1,0 +1,64 @@
+<Window x:Class="PanelWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="JarvisDEX" Width="1170" Height="768" MinWidth="830" MinHeight="595" Background="#101219" Foreground="#F4F5FB" FontFamily="Segoe UI" WindowStartupLocation="CenterScreen" AllowDrop="True" UseLayoutRounding="True">
+<Window.Resources>
+<Style TargetType="Button">
+<Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#F6F7FF"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="10,8"/><Setter Property="FontWeight" Value="SemiBold"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border CornerRadius="9" Background="{TemplateBinding Background}"><Border x:Name="b" CornerRadius="9" Padding="{TemplateBinding Padding}" Background="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#27FFFFFF"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="Background" Value="#2FFFFFFF"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value=".64"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value=".42"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+<Style x:Key="Glyph" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="19"/><Setter Property="Width" Value="42"/><Setter Property="Height" Value="42"/></Style>
+<Style TargetType="ScrollBar"><Setter Property="Width" Value="9"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar"><Grid Background="Transparent"><Track x:Name="PART_Track" IsDirectionReversed="True"><Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#668F99B8" Margin="2,0" CornerRadius="3"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb></Track></Grid></ControlTemplate></Setter.Value></Setter></Style>
+</Window.Resources>
+<Grid>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition Height="58"/></Grid.RowDefinitions>
+<Grid x:Name="Wall" Background="#162038" Grid.RowSpan="2" MouseLeftButtonDown="Dismiss">
+<Grid.ContextMenu><ContextMenu><MenuItem Header="Choose wallpaper…" Click="Wallpaper"/><MenuItem Header="Restore dusk wallpaper" Click="ResetWall"/><Separator/><MenuItem Header="Refresh apps and icons" Click="Reload"/><MenuItem Header="Toggle full screen     F11" Click="Full"/></ContextMenu></Grid.ContextMenu>
+</Grid>
+<StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,28,36,0" IsHitTestVisible="False">
+<TextBlock HorizontalAlignment="Right" FontSize="19" Foreground="#F0F1FF" FontWeight="SemiBold">Jarvis<Run Foreground="#BCB9FF" Text="DEX"/></TextBlock>
+<TextBlock Name="BigClock" FontFamily="Segoe UI Light" HorizontalAlignment="Right" FontSize="64" Margin="0,-7,0,0"/>
+<TextBlock Name="DateLine" HorizontalAlignment="Right" FontSize="15" Foreground="#F3F1FF"/>
+</StackPanel>
+<ScrollViewer x:Name="DesktopScroll" Margin="15,16,0,8" HorizontalAlignment="Left" Width="336" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PreviewMouseDown="DesktopClick">
+<WrapPanel x:Name="Shortcuts" ItemWidth="104" ItemHeight="104" VerticalAlignment="Top"/></ScrollViewer>
+<Border x:Name="Toast" Visibility="Collapsed" CornerRadius="10" Background="#F21B2037" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" Padding="18,10"><TextBlock Name="Note" FontSize="14" MaxWidth="610" TextWrapping="Wrap"/></Border>
+<Border x:Name="Launcher" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="642" Margin="12,10,0,10" CornerRadius="18" Background="#FB171B2D" BorderBrush="#48C7C9F0" BorderThickness="1">
+<Grid Margin="18,17,18,12">
+<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<Border Background="#2A2F45" CornerRadius="10" Height="44"><Grid Margin="14,0"><TextBlock Text="&#xE721;" FontSize="16" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center"/><TextBlock x:Name="Hint" Margin="30,0" VerticalAlignment="Center" Foreground="#BAC0D8" IsHitTestVisible="False"/><TextBox x:Name="Query" Margin="30,0,8,0" Background="Transparent" CaretBrush="White" Foreground="White" BorderThickness="0" VerticalContentAlignment="Center" TextChanged="Search" FontSize="15"/></Grid></Border>
+<Grid Grid.Row="1" Margin="0,10"><StackPanel Orientation="Horizontal"><Button x:Name="All" Click="Tab" Content="All apps"/><Button x:Name="Pins" Click="Tab" Content="Desktop" Margin="5,0"/><Button x:Name="Files" Click="Tab" Content="Downloads"/></StackPanel><TextBlock x:Name="Count" Foreground="#B9C2DF" HorizontalAlignment="Right" Margin="0,0,12,0" VerticalAlignment="Center"/></Grid>
+<ScrollViewer x:Name="Scroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><WrapPanel x:Name="Cards"/></ScrollViewer>
+<Border Grid.Row="3" BorderThickness="0,1,0,0" BorderBrush="#30374F" Margin="0,10,0,0" Padding="0,10,0,0">
+<StackPanel Orientation="Horizontal"><Button Name="Send" Content="Send files" Click="SelectFiles"/><Button Content="Wallpaper" Click="Wallpaper"/><Button Content="Refresh" Click="Reload"/><Button Name="Quality" ToolTip="Resolution for new app windows" Click="ChangeSize"/><Button Content="Settings" Click="Prefs"/><Button Style="{StaticResource Glyph}" Content="&#xE740;" ToolTip="Full screen (F11)" Click="Full"/></StackPanel></Border>
+</Grid></Border>
+<Border Grid.Row="1" BorderBrush="#30FFFFFF" BorderThickness="0,1,0,0" Background="#F4101324">
+<Grid Margin="10,0">
+<Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+<Button Name="Start" Click="ToggleStart" ToolTip="Start (Ctrl + K)" Padding="12,10"><StackPanel Orientation="Horizontal"><UniformGrid Rows="3" Columns="3" Width="22" Height="22">
+<Ellipse Margin="1.4" Fill="#D3CEFF"/><Ellipse Margin="1.4" Fill="#D3CEFF"/><Ellipse Margin="1.4" Fill="#D3CEFF"/><Ellipse Margin="1.4" Fill="#D3CEFF"/><Ellipse Margin="1.4" Fill="#D3CEFF"/><Ellipse Margin="1.4" Fill="#D3CEFF"/><Ellipse Margin="1.4" Fill="#D3CEFF"/><Ellipse Margin="1.4" Fill="#D3CEFF"/><Ellipse Margin="1.4" Fill="#D3CEFF"/></UniformGrid>
+<TextBlock Text="Start" Margin="9,0,0,0"/></StackPanel></Button>
+<Button Style="{StaticResource Glyph}" ToolTip="Search" Content="&#xE721;" Click="Find"/>
+<Button Style="{StaticResource Glyph}" ToolTip="Show desktop" Content="&#xE7F4;" Click="MinimizeApps"/>
+<Border Width="1" Height="26" Background="#35FFFFFF" Margin="7,0,10,0"/>
+</StackPanel>
+<ScrollViewer x:Name="TaskScroll" Grid.Column="1" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Hidden" VerticalAlignment="Center"><StackPanel x:Name="Tasks" Orientation="Horizontal"/></ScrollViewer>
+<StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+<Border Width="1" Height="26" Background="#35FFFFFF" Margin="6,0"/>
+<Button Style="{StaticResource Glyph}" Content="&#xE8B7;" Click="OpenFiles" ToolTip="Downloads"/>
+<Button Name="Mirror" Style="{StaticResource Glyph}" Content="&#xE8EA;" Click="ShowMirror" ToolTip="Mirror phone"/>
+<Button Name="Options" Style="{StaticResource Glyph}" Content="&#xE713;" Click="Prefs" ToolTip="JarvisDEX settings"/>
+<StackPanel VerticalAlignment="Center" Margin="10,0,12,0"><TextBlock Name="Model" Text="Android" MaxWidth="120" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" FontSize="12"/><TextBlock Name="Status" Text="Checking USB" Foreground="#94F0CF" FontSize="11"/></StackPanel>
+<StackPanel VerticalAlignment="Center" Margin="8,0,10,0"><TextBlock Name="Clock" FontWeight="SemiBold" HorizontalAlignment="Right" FontSize="14"/><TextBlock Name="Day" FontSize="11" HorizontalAlignment="Right"/></StackPanel></StackPanel>
+</Grid></Border>
+<Grid x:Name="Guide" Grid.RowSpan="2" Background="#BD080A18" Visibility="Collapsed">
+<Border CornerRadius="20" Padding="30,28" Background="#FC1B2035" BorderThickness="1" BorderBrush="#526085" Width="570" VerticalAlignment="Center">
+<StackPanel>
+<TextBlock Name="Step" Foreground="#98F2D4" FontSize="13" FontWeight="Bold"/>
+<TextBlock Name="SetupTitle" TextWrapping="Wrap" FontSize="29" FontWeight="SemiBold" Margin="0,14,0,10"/>
+<TextBlock Name="SetupText" FontSize="15" LineHeight="23" Foreground="#DADEF4" TextWrapping="Wrap"/>
+<ComboBox Name="PhonePicker" Margin="0,16,0,0" VerticalContentAlignment="Center" Height="36" FontSize="14" Padding="12,4" />
+<Border CornerRadius="10" Padding="16" Background="#303751" Margin="0,18,0,18">
+<TextBlock Name="SetupStatus" FontSize="14" TextWrapping="Wrap" MaxHeight="100" Foreground="#E4E4FF" LineHeight="21"/>
+</Border>
+<Grid><StackPanel Orientation="Horizontal"><Button Name="SetupBack" Content="Back" Click="BackPage"/><Button Name="SetupLater" Content="Close guide" Click="Later"/></StackPanel>
+<Button Name="SetupNext" HorizontalAlignment="Right" Padding="20,11" Background="#B9B4FF" Foreground="#171832" Click="NextPage"/></Grid>
+</StackPanel></Border></Grid>
+</Grid></Window>

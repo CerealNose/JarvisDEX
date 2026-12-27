@@ -1,0 +1,17 @@
+bin/
+obj/
+build/
+.vs/
+runtime/
+*.user
+*.tmp
+*.log
+*.zip
+*.jar
+*.class
+*.exe
+*.dll
+device.txt
+pins.txt
+screen.txt
+wallpaper.txt

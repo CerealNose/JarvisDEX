@@ -1,0 +1,39 @@
+JarvisDEX   /   Quick guide for Windows x64
+
+FIRST CONNECTION
+Extract the ZIP to a writable folder. Install Microsoft .NET 8 Desktop Runtime
+(x64) if prompted, then open JarvisDEX.exe. The setup guide can download and
+verify scrcpy 5.2 with ADB. Plug in your phone with a USB data cable. Enable
+Developer options and USB debugging, then approve only your trusted PC.
+Select the phone in the guide and choose Open desktop. Unlock once after reboot.
+
+DESKTOP
+Start or Ctrl + K     Search apps by name or package. Enter opens the first result.
+Right-click an app   Add to desktop, remove a shortcut, or move it to first place.
+Drag one shortcut over another to reorder. The first five appear on the taskbar.
+Click a running app to restore it. Right-click its taskbar icon to close it.
+F11                   Toggle desktop full screen. Esc closes Start or full screen.
+Left Alt + F          Toggle full screen inside a phone window.
+Right-click wallpaper Choose a picture or restore the bundled sunset.
+Start > Resolution    Choose 720p, 1080p, 1440p or Portrait for new windows.
+Settings              Quick setup, desktop options, launch at sign-in and Exit.
+X hides the launcher in the tray. Double-click its tray icon to return.
+
+FILES
+Drop files on the JarvisDEX desktop or choose Start > Send files. Files go
+to the phone's Download folder. Existing names get a suffix on new copies.
+Start > Downloads lists top-level files. Click a file to save a copy to Windows.
+Avoid dropping APK files on scrcpy windows because that may start installation.
+
+PRIVACY
+Lock Windows with Win + L when leaving. Phone windows can remain visible even
+when the handset is locked. Exit before disconnecting and save your work first.
+Android may move apps back to the phone. Audio stays on the phone and automatic
+clipboard sync is off. Use Mirror phone for apps that need the main display.
+Protected content may stay blank. Keep USB debugging limited to trusted PCs.
+
+HELP
+Settings > Quick setup lets you switch phones after closing app windows.
+Settings > Refresh apps and icons reloads the app list. Use a data cable and
+check the Android USB driver if the phone is missing.
+https://github.com/CerealNose/JarvisDEX
