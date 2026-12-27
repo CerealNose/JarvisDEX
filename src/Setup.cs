@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Threading;
 using System.Threading.Tasks;
 
 public partial class PanelWindow
@@ -86,6 +87,23 @@ public partial class PanelWindow
         catch (Exception ex) { SetupStatus.Text = ex.Message; }
         finally { scanning = false; }
     }
+    // HttpClient.Timeout stops at the response headers here, so the download needs its own stall limit.
+    static async Task CopyOrStall(Stream from, Stream to, TimeSpan limit)
+    {
+        using var cts = new CancellationTokenSource();
+        var buffer = new byte[81920];
+        try
+        {
+            while (true)
+            {
+                cts.CancelAfter(limit);
+                int n = await from.ReadAsync(buffer, cts.Token);
+                if (n == 0) return;
+                await to.WriteAsync(buffer.AsMemory(0, n), cts.Token);
+            }
+        }
+        catch (OperationCanceledException) { throw new Exception("The download stalled. Check your connection and try again."); }
+    }
     async Task InstallTools()
     {
         string folder = Path.Combine(root, "setup-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(folder);
@@ -94,7 +112,7 @@ public partial class PanelWindow
             using var client = new HttpClient { Timeout = TimeSpan.FromMinutes(4) };
             using var response = await client.GetAsync(Release, HttpCompletionOption.ResponseHeadersRead); response.EnsureSuccessStatusCode();
             string zip = Path.Combine(folder, "scrcpy.zip");
-            using (var stream = File.Create(zip)) { await response.Content.CopyToAsync(stream); }
+            using (var stream = File.Create(zip)) { using var body = await response.Content.ReadAsStreamAsync(); await CopyOrStall(body, stream, TimeSpan.FromSeconds(30)); }
             using (var f = File.OpenRead(zip)) if (Convert.ToHexString(await SHA256.HashDataAsync(f)) != Digest) throw new Exception("Archive checksum mismatch. Nothing installed.");
             await Task.Run(() => ZipFile.ExtractToDirectory(zip, folder));
             string source = Path.Combine(folder, "scrcpy-win64-v5.2");

@@ -46,6 +46,7 @@ public partial class PanelWindow : Window
     System.Windows.Threading.DispatcherTimer timer = new();
     bool busy, ready, exit, transfer, refreshing;
     int res = 1, epoch;
+    DateTime appsRetry;
     Button view;
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int n);
@@ -85,13 +86,15 @@ public partial class PanelWindow : Window
     {
         using var p = Process.Start(StartInfo(exe, args));
         var stdout = p.StandardOutput.ReadToEndAsync(); var stderr = p.StandardError.ReadToEndAsync();
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(sec));
+        using var cts = new CancellationTokenSource(sec > 0 ? TimeSpan.FromSeconds(sec) : Timeout.InfiniteTimeSpan);
         try { await p.WaitForExitAsync(cts.Token); } catch (OperationCanceledException) { try { p.Kill(); } catch { } throw new Exception("USB timed out. Check the cable and unlock your Android."); }
         string a = await stdout, b = await stderr;
         if (p.ExitCode != 0) throw new Exception((b + "\n" + a).Trim().Split('\n').LastOrDefault() ?? "USB command failed.");
         return a;
     }
     static Task<string> Adb(params string[] args) => Run(600, "adb", new[] { "-s", Device }.Concat(args).ToArray());
+    // File copies have no time limit. adb reports an error itself if the phone disconnects.
+    static Task<string> Copy(params string[] args) => Run(0, "adb", new[] { "-s", Device }.Concat(args).ToArray());
     async Task Check()
     {
         if (settingUp) { await Scan(); return; }
@@ -122,9 +125,17 @@ public partial class PanelWindow : Window
                 catch { Model.Text = "Android"; }
                 await RefreshData();
             }
+            else if (apps.Count == 0 && DateTime.UtcNow >= appsRetry) await RefreshData();
         }
         catch (Exception e) { Say(e.Message); }
         finally { busy = false; SyncAwake(); }
+    }
+    // scrcpy pads names to 30 characters. Longer names put the package on the next, indented line.
+    static Dictionary<string, string> ParseApps(string data)
+    {
+        var found = new Dictionary<string, string>();
+        foreach (Match m in Regex.Matches(data, @"(?m)^ [*-] (?:(?<n>.{30,}?)\r?\n {34}|(?<n>.{29} ) )(?<p>[a-zA-Z0-9_.]+)[ \t]*\r?$")) found[m.Groups["p"].Value] = m.Groups["n"].Value.Trim();
+        return found;
     }
     async Task RefreshData()
     {
@@ -134,13 +145,12 @@ public partial class PanelWindow : Window
             Say("Reading apps from your phone…");
             var data = await Run(30, "scrcpy", "-s", Device, "--list-apps");
             if (gen != epoch) return;
-            var found = new Dictionary<string, string>();
-            foreach (Match m in Regex.Matches(data, @"(?m)^[ \t]*[*-][ \t]+(.+?)[ \t]+([a-zA-Z0-9_.]+)[ \t]*\r?$")) found[m.Groups[2].Value] = m.Groups[1].Value.Trim();
+            var found = ParseApps(data);
             if (found.Count == 0) throw new Exception("Unlock the phone, then select Refresh.");
             apps = found; Draw(); if (view == Files) await ReadFiles(); await FetchIcons(gen);
         }
         catch (Exception e) { Say(e.Message); }
-        finally { refreshing = false; }
+        finally { refreshing = false; appsRetry = DateTime.UtcNow.AddSeconds(10); }
     }
     async void Reload(object s, RoutedEventArgs e) { if (!ready) await Check(); else await RefreshData(); }
     void ShowMirror(object s, RoutedEventArgs e) => Launch("mirror", "Phone");
@@ -158,7 +168,8 @@ public partial class PanelWindow : Window
             var stdout = p.StandardOutput.ReadToEndAsync(); var stderr = p.StandardError.ReadToEndAsync();
             await p.WaitForExitAsync(); string log = await stderr + "\n" + await stdout;
             if (sessions.GetValueOrDefault(k) == p) sessions.Remove(k); SyncAwake(); Draw();
-            if (p.ExitCode != 0 || log.Contains("ERROR:")) { Say(name + " could not run in its own window. Try Mirror phone."); Note.ToolTip = log.Trim().Split('\n').TakeLast(5).Aggregate((a, b) => a + "\n" + b); }
+            if (p.ExitCode == 2 || log.Contains("Device disconnected")) Say("Phone disconnected. " + name + " was closed.");
+            else if (p.ExitCode != 0 || log.Contains("ERROR:")) { Say(name + " could not run in its own window. Try Mirror phone."); Note.ToolTip = log.Trim().Split('\n').TakeLast(5).Aggregate((a, b) => a + "\n" + b); }
         }
         catch (Exception e) { sessions.Remove(k); Say(e.Message); }
         finally { p?.Dispose(); }
@@ -194,7 +205,15 @@ public partial class PanelWindow : Window
                 string shellName = "'" + dest.Replace("'", "'\\''") + "'";
                 var a = await Adb("shell", "if [ -e " + shellName + " ]; then echo exists; else echo new; fi");
                 if (a.Trim() != "new") dest = "/sdcard/Download/" + Path.GetFileNameWithoutExtension(n) + "-" + Guid.NewGuid().ToString("N")[..8] + Path.GetExtension(n);
-                Say("Sending " + n + "…"); await Adb("push", file, dest); done++;
+                Say("Sending " + n + "…");
+                try { await Copy("push", file, dest); }
+                catch
+                {
+                    // dest did not exist before this push, so anything there is our partial copy.
+                    try { await Run(10, "adb", "-s", Device, "shell", "rm -f '" + dest.Replace("'", "'\\''") + "'"); } catch { }
+                    throw;
+                }
+                done++;
             }
             if (view == Files) await ReadFiles();
             Say(done + " file(s) sent to Download. Existing files kept.");
@@ -208,7 +227,7 @@ public partial class PanelWindow : Window
         var dialog = new Microsoft.Win32.SaveFileDialog { Title = "Save from Android", FileName = new string(f.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray()), OverwritePrompt = true };
         if (dialog.ShowDialog() != true) return;
         transfer = true; string tmp = dialog.FileName + "." + Guid.NewGuid().ToString("N") + ".part";
-        try { Say("Saving " + f + "…"); await Adb("pull", "/sdcard/Download/" + f, tmp); File.Move(tmp, dialog.FileName, true); Say("Saved " + f); }
+        try { Say("Saving " + f + "…"); await Copy("pull", "/sdcard/Download/" + f, tmp); File.Move(tmp, dialog.FileName, true); Say("Saved " + f); }
         catch (Exception e) { Say(e.Message); }
         finally { transfer = false; if (File.Exists(tmp)) File.Delete(tmp); }
     }

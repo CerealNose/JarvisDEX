@@ -66,7 +66,7 @@ public partial class PanelWindow
         }
         if (DateTime.UtcNow < retryAfter) return;
         try {
-            keeper = Process.Start(StartInfo("scrcpy", "-s", Device, "--no-video", "--no-audio",
+            keeper = Process.Start(StartInfo("scrcpy", "-s", Device, "--no-window", "--no-video", "--no-audio",
                 "--no-power-on", "--no-clipboard-autosync", "--stay-awake"));
             keeper.BeginOutputReadLine(); keeper.BeginErrorReadLine();
         } catch (Exception ex) {
