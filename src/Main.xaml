@@ -43,7 +43,7 @@
 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
 <Border Width="1" Height="26" Background="#35FFFFFF" Margin="6,0"/>
 <Button Style="{StaticResource Glyph}" Content="&#xE8B7;" Click="OpenFiles" ToolTip="Downloads"/>
-<Button Name="Mirror" Style="{StaticResource Glyph}" Content="&#xE8EA;" Click="ShowMirror" ToolTip="Mirror phone"/>
+<Button Name="Wifi" Style="{StaticResource Glyph}" ToolTip="Wi-Fi Share" Content="&#xE701;" Click="OpenWifi"/><Button Name="Mirror" Style="{StaticResource Glyph}" Content="&#xE8EA;" Click="ShowMirror" ToolTip="Mirror phone"/>
 <Button Name="Options" Style="{StaticResource Glyph}" Content="&#xE713;" Click="Prefs" ToolTip="JarvisDEX settings"/>
 <StackPanel VerticalAlignment="Center" Margin="10,0,12,0"><TextBlock Name="Model" Text="Android" MaxWidth="120" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" FontSize="12"/><TextBlock Name="Status" Text="Checking USB" Foreground="#94F0CF" FontSize="11"/></StackPanel>
 <StackPanel VerticalAlignment="Center" Margin="8,0,10,0"><TextBlock Name="Clock" FontWeight="SemiBold" HorizontalAlignment="Right" FontSize="14"/><TextBlock Name="Day" FontSize="11" HorizontalAlignment="Right"/></StackPanel></StackPanel>
@@ -58,7 +58,7 @@
 <Border CornerRadius="10" Padding="16" Background="#303751" Margin="0,18,0,18">
 <TextBlock Name="SetupStatus" FontSize="14" TextWrapping="Wrap" MaxHeight="100" Foreground="#E4E4FF" LineHeight="21"/>
 </Border>
-<Grid><StackPanel Orientation="Horizontal"><Button Name="SetupBack" Content="Back" Click="BackPage"/><Button Name="SetupLater" Content="Close guide" Click="Later"/></StackPanel>
+<Grid><StackPanel Orientation="Horizontal"><Button Content="Wi-Fi Share" Click="OpenWifi"/><Button Name="SetupBack" Content="Back" Click="BackPage"/><Button Name="SetupLater" Content="Close guide" Click="Later"/></StackPanel>
 <Button Name="SetupNext" HorizontalAlignment="Right" Padding="20,11" Background="#B9B4FF" Foreground="#171832" Click="NextPage"/></Grid>
 </StackPanel></Border></Grid>
 </Grid></Window>

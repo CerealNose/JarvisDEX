@@ -1,6 +1,15 @@
 JarvisDEX   /   Quick guide for Windows x64
 
-FIRST CONNECTION
+WI-FI SHARE  /  No Developer options needed
+Install the matching JarvisDEX.apk from the GitHub release on Android 10+.
+Choose Wi-Fi Share in Windows setup or the taskbar Wi-Fi icon. Use the phone
+app to scan the code. Enter the phone address on Windows and click Connect.
+Use the same trusted LAN. Codes expire in two minutes. Share screen requires
+Android approval and is view-only. Send files up to 16 MiB in either direction.
+Tap Stop sharing or Disconnect when done. No scrcpy download needed for Wi-Fi.
+https://github.com/CerealNose/JarvisDEX/blob/main/docs/WiFi.md
+
+USB DESKTOP  /  FIRST CONNECTION
 Extract the ZIP to a writable folder. Install Microsoft .NET 8 Desktop Runtime
 (x64) if prompted, then open JarvisDEX.exe. The setup guide can download and
 verify scrcpy 5.2 with ADB. Plug in your phone with a USB data cable. Enable

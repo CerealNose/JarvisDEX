@@ -26,7 +26,7 @@ class Dock
         var app = new Application();
         var win = new PanelWindow();
         app.MainWindow = win;
-        if (!args.Contains("--tray")) win.Show();
+        if (!args.Contains("--tray")) win.Show(); if (args.Contains("--wifi")) win.OpenWifi(null, null);
         app.Run();
     }
 }
@@ -73,7 +73,7 @@ public partial class PanelWindow : Window
         Send.IsEnabled = Mirror.IsEnabled = false; Draw(); Loaded += (_, _) => Draw(); Dispatcher.InvokeAsync(async () => await Check());
     }
     void Reveal() { Show(); if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); }
-    void Quit() { exit = true; foreach (var p in sessions.Values.ToArray()) try { p.CloseMainWindow(); } catch { } Close(); Application.Current.Shutdown(); }
+    void Quit() { wifi?.Close(); exit = true; foreach (var p in sessions.Values.ToArray()) try { p.CloseMainWindow(); } catch { } Close(); Application.Current.Shutdown(); }
     static ProcessStartInfo StartInfo(string exe, params string[] args)
     {
         var si = new ProcessStartInfo(Path.Combine(bin, exe + ".exe")) { WorkingDirectory = bin, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };

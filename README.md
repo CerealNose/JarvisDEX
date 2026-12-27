@@ -1,23 +1,45 @@
 # JarvisDEX
 
-Open Android apps in resizable windows on your PC over USB. Your phone runs the apps. JarvisDEX provides a desktop, a searchable Start menu, a taskbar and file transfers on your PC.
+[![GitHub release](https://img.shields.io/github/v/release/CerealNose/JarvisDEX?style=for-the-badge&logo=github&color=6655cc)](https://github.com/CerealNose/JarvisDEX/releases/latest)
+[![Windows x64 ZIP](https://img.shields.io/badge/Windows_x64-Download_ZIP-1671bc?style=for-the-badge)](https://github.com/CerealNose/JarvisDEX/releases/latest/download/JarvisDEX-win-x64.zip)
+[![Android APK](https://img.shields.io/badge/Android-Download_APK-11734c?style=for-the-badge&logo=android)](https://github.com/CerealNose/JarvisDEX/releases/latest/download/JarvisDEX.apk)
+[![GitHub release asset downloads](https://img.shields.io/github/downloads/CerealNose/JarvisDEX/total?logo=github&label=Release%20downloads&style=flat-square)](https://github.com/CerealNose/JarvisDEX/releases)
 
-**[Download JarvisDEX for Windows x64](https://github.com/CerealNose/JarvisDEX/releases/latest/download/JarvisDEX-win-x64.zip)** · [Release notes and checksum](https://github.com/CerealNose/JarvisDEX/releases/latest) · [Quick guide](Guide.txt)
+**Use your Android phone from Windows.** Open independent app windows over USB or pair over Wi-Fi to view your screen and exchange files without Developer options.
+
+| | Wi-Fi Share | USB Desktop |
+| --- | --- | --- |
+| Setup | Android companion + Windows app, same LAN | Windows app + USB data cable |
+| Developer options | No | USB debugging required |
+| Screen | View a selected app or the phone display | Resizable app windows and phone mirroring |
+| Mouse and keyboard | View only | Supported where Android permits |
+| Files | Both directions, user-selected, up to 16 MiB each | Send files and browse phone Downloads |
+| Get started | [Wi-Fi instructions](docs/WiFi.md) | [USB instructions](#usb-desktop) |
+
+**[Release notes and checksums](https://github.com/CerealNose/JarvisDEX/releases/latest)** · [Quick guide](Guide.txt) · [Build from source](#build-from-source)
+
+## Wi-Fi Share
+
+Install both downloads above. On Windows, choose **Wi-Fi Share** in setup or click the Wi-Fi taskbar icon. Scan the QR code with the companion, type the phone address into the PC and click **Connect**. To share a screen, approve the Android prompt. You can send files without sharing your screen.
+
+The PC can be on Ethernet. Both devices need to be on the same trusted network. No USB connection or inbound Windows firewall rule is required. [Pairing, privacy, limits and APK build instructions](docs/WiFi.md).
+
+## USB Desktop
 
 ![JarvisDEX desktop with labelled Android shortcuts and a taskbar](docs/desktop.png)
 
-## What you need
+### What you need for USB
 
 - A 64-bit Windows PC with the [Microsoft .NET 8 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). Choose **Desktop Runtime**, which includes WPF.
-- An Android phone, a USB **data** cable and a PC you trust. This version requires USB debugging. No root, bootloader unlock or Shizuku service is needed.
+- An Android phone, a USB **data** cable and a PC you trust. USB Desktop requires USB debugging. No root, bootloader unlock or Shizuku service is needed.
 - A network connection for the first download of [scrcpy 5.2](https://github.com/Genymobile/scrcpy/releases/tag/v5.2). Phone traffic uses the USB connection.
 - Tested with Windows 11 and a POCO M8 5G running Android 16. Secondary display support, hardware video encoders and manufacturer restrictions vary.
 
-## Set up in three steps
+### Set up USB in three steps
 
 1. **Prepare the PC.** Extract the entire release ZIP into a writable folder and run `JarvisDEX.exe`. The executable is unsigned. Verify the release ZIP with the SHA-256 on the release page before opening it. The setup wizard offers to download the official Windows x64 scrcpy archive. It verifies a pinned SHA-256 before extracting the runtime beside JarvisDEX.
 2. **Connect the phone.** Enable [Developer options and USB debugging](https://developer.android.com/studio/debug/dev-options). Usually this means tapping **Build number** seven times under **About phone**. Xiaomi devices can use the OS version instead. Unlock the phone, connect the cable and approve the debugging prompt only for a trusted computer.
-3. **Choose the device.** Select your phone in the wizard and choose **Use this phone**, then **Open desktop**. If multiple phones are connected, check the last four characters of the serial number. The selection stays local. Run the wizard again from **Settings → Quick setup / choose phone**.
+3. **Choose the device.** Select your phone in the wizard and choose **Use this phone**, then **Open desktop**. If multiple phones are connected, check the last four characters of the serial number. The selection stays local. Run the wizard again from **Settings â†’ Quick setup / choose phone**.
 
 ![Interactive setup with the scrcpy download option](docs/setup.png)
 
@@ -35,9 +57,9 @@ For an offline installation, extract the contents of the official scrcpy 5.2 Win
 | Change resolution | Open Start and select 720p, 1080p, 1440p or Portrait. Reopen the app for the change to take effect. |
 | Use full screen | **F11** toggles the desktop. **Left Alt + F** toggles a scrcpy app window. Right-click inside an Android window for Back. |
 | Mirror the main screen | Click the phone icon on the taskbar. Use this when an app cannot run on a secondary display. |
-| Send files | Drop files on the desktop or use **Start → Send files**. Copies go to the phone’s Download folder. Duplicate names get a suffix. |
+| Send files | Drop files on the desktop or use **Start â†’ Send files**. Copies go to the phoneâ€™s Download folder. Duplicate names get a suffix. |
 | Save files on Windows | Open **Downloads**, then click a file and choose a destination. This view covers top-level files in Download only. |
-| Auto-open on connection | Enable **Settings → Start at Windows sign-in**. The X hides the launcher in the tray. Double-click the tray icon to return, or choose Exit to stop monitoring. |
+| Auto-open on connection | Enable **Settings â†’ Start at Windows sign-in**. The X hides the launcher in the tray. Double-click the tray icon to return, or choose Exit to stop monitoring. |
 
 Use Windows Snap to arrange the separate app windows. Start at 720p with one app on lower-powered phones. Some apps move their existing task between displays. Save your work before unplugging, since Android may close or move a task when a display goes away.
 
@@ -48,7 +70,7 @@ Use Windows Snap to arrange the separate app windows. Start at 720p with one app
 ADB gives an authorized computer broad access to the phone. Do not use shared computers you do not trust. Disable USB debugging or revoke debugging authorizations from Developer options when finished. Exiting JarvisDEX does not revoke ADB access.
 
 - JarvisDEX keeps the selected device ID, pinned package names, display preference and wallpaper path in `%LOCALAPPDATA%\JarvisDEX`. Optional sign-in launch uses the current user's Windows Run key.
-- App icons are read into memory on connection. A small helper runs under the Android shell and JarvisDEX requests removal of its temporary JAR afterward. No companion APK is installed. An interrupted transfer can leave a temporary file.
+- App icons are read into memory on connection. A small helper runs under the Android shell and JarvisDEX requests removal of its temporary JAR afterward. USB mode does not install the Wi-Fi companion. An interrupted transfer can leave a temporary file.
 - App audio stays on the phone. Automatic clipboard synchronization is disabled. Dropping an APK directly onto a scrcpy window can trigger installation. Use the JarvisDEX desktop for ordinary file transfers.
 - No JarvisDEX account, analytics service or cloud relay is used. Phone apps still use their own networks as usual.
 - Protected video or secure apps may display a blank window. Some manufacturers restrict simulated input. JarvisDEX does not bypass these controls.
@@ -60,12 +82,14 @@ ADB gives an authorized computer broad access to the phone. Do not use shared co
 | --- | --- |
 | No phone in the wizard | Use another USB port or data cable. Check the device manufacturer's [Windows USB driver](https://developer.android.com/studio/run/oem-usb). |
 | Waiting for approval | Unlock the device and check its debugging prompt. Verify that the PC is yours before accepting. |
-| App list or icons are missing | Unlock once, then use **Settings → Refresh apps and icons**. Generic symbols are used when Android does not expose icons. |
+| App list or icons are missing | Unlock once, then use **Settings â†’ Refresh apps and icons**. Generic symbols are used when Android does not expose icons. |
 | App opens on the handset or a window is blank | Try phone mirroring. For encoder errors, close other windows and lower the resolution. |
 | Desktop opens but input fails | Check the device's USB input restrictions. Some Xiaomi models have a separate security setting for simulated input. |
 | Wizard cannot download scrcpy | Verify access to GitHub, use a writable folder, or follow the offline setup above. Never ignore a checksum mismatch. |
 
 ## Build from source
+
+For the Android APK, see [Building the APK](docs/WiFi.md#building-the-apk). The following instructions build the Windows app.
 
 Use Windows x64, PowerShell, .NET 8 SDK, JDK 17 with `javac` on PATH, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the Android SDK directory.
 
@@ -85,6 +109,4 @@ The script compiles the Java helper, converts it to DEX with D8, publishes the W
 - `android/JarvisIcons.java` asks Android's package manager for app drawables. It uses an internal Android API that may differ between versions.
 - [scrcpy](https://github.com/Genymobile/scrcpy) supplies virtual displays and input. JarvisDEX starts a separate process for each window. The upstream archive is downloaded separately and retains its own licenses.
 
-### Proposed Wi-Fi companion
-
-A future Android app could pair with a PC by QR code on the local network and offer consent-based screen sharing and selected-file transfers without Developer options. Android's [MediaProjection API](https://developer.android.com/media/grow/media-projection) requires user consent for each capture session. Pairing alone cannot provide independent app windows or general remote control. **Wi-Fi companion mode is not included in this release.**
+- `src/WifiWindow.cs` provides the QR pairing and Wi-Fi receiver. The Android scanner, file exchange and screen capture service live in `companion/`. See [third-party notices](docs/WiFi.md#building-the-apk).

@@ -15,3 +15,8 @@ device.txt
 pins.txt
 screen.txt
 wallpaper.txt
+*.p12
+*.jks
+*.apk
+*.dpapi
+*.keystore
