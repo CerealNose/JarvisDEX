@@ -1,55 +1,39 @@
-# JarvisDEX
+# JarvisDEX · USB desktop
 
-[![GitHub release](https://img.shields.io/github/v/release/CerealNose/JarvisDEX?style=for-the-badge&logo=github&color=6655cc)](https://github.com/CerealNose/JarvisDEX/releases/latest)
-[![Windows x64 ZIP](https://img.shields.io/badge/Windows_x64-Download_ZIP-1671bc?style=for-the-badge)](https://github.com/CerealNose/JarvisDEX/releases/latest/download/JarvisDEX-win-x64.zip)
-[![Android APK](https://img.shields.io/badge/Android-Download_APK-11734c?style=for-the-badge&logo=android)](https://github.com/CerealNose/JarvisDEX/releases/latest/download/JarvisDEX.apk)
-[![GitHub release asset downloads](https://img.shields.io/github/downloads/CerealNose/JarvisDEX/total?logo=github&label=Release%20downloads&style=flat-square)](https://github.com/CerealNose/JarvisDEX/releases)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](https://github.com/CerealNose/JarvisDEX/releases/latest) [![Release](https://img.shields.io/github/v/release/CerealNose/JarvisDEX)](https://github.com/CerealNose/JarvisDEX/releases/latest) [![Downloads](https://img.shields.io/github/downloads/CerealNose/JarvisDEX/total)](https://github.com/CerealNose/JarvisDEX/releases)
 
-**Use your Android phone from Windows.** Pair over Wi-Fi to view your screen and exchange files without Developer options. USB Desktop is optional for independent app windows.
+Open Android apps in resizable windows on your PC over USB. Your phone runs the apps. JarvisDEX provides a desktop, a searchable Start menu, a taskbar and file transfers on your PC.
 
-| | Wi-Fi Share | USB Desktop |
-| --- | --- | --- |
-| Setup | Android companion + Windows app, same LAN | Windows app + USB data cable |
-| Developer options | No | USB debugging required |
-| Screen | View a selected app or the phone display | Resizable app windows and phone mirroring |
-| Mouse and keyboard | View only | Supported where Android permits |
-| Files | Both directions, user-selected, up to 16 MiB each | Send files and browse phone Downloads |
-| Get started | [Wi-Fi instructions](docs/WiFi.md) | [USB instructions](#usb-desktop) |
-
-**[Release notes and checksums](https://github.com/CerealNose/JarvisDEX/releases/latest)** · [Quick guide](Guide.txt) · [Build from source](#build-from-source)
-
-## Wi-Fi Share
-
-Install both downloads above. Windows opens the Wi-Fi desktop by default. You do not need to install scrcpy or ADB. Select **Pair phone** if the viewer is minimized. Scan the QR code with the companion, type the phone address into the PC and click **Connect**. To share a screen, approve the Android prompt. You can send files without sharing your screen.
-
-Move, minimize or maximize the viewer within the desktop. **Send file**, **Inbox** and **Snapshot** are on the desktop and taskbar. **Snapshot** saves the currently shared frame to a PNG you choose. The Wi-Fi desktop shows sharing tools, not a launcher for Android apps. Control apps on the phone.
-
-The PC can be on Ethernet. Both devices need to be on the same trusted network. No USB connection or inbound Windows firewall rule is required. [Pairing, privacy, limits and APK build instructions](docs/WiFi.md).
-
-## USB Desktop
-
-For advanced users only. Close the Wi-Fi session and choose **Settings → USB Desktop setup**. To switch back, close Android app windows and select **Settings → Wi-Fi Share**. Connection mode is remembered locally.
+**[Download JarvisDEX for Windows x64](https://github.com/CerealNose/JarvisDEX/releases/latest/download/JarvisDEX-win-x64.zip)** · [Release notes and checksum](https://github.com/CerealNose/JarvisDEX/releases/latest) · [Quick guide](Guide.txt)
 
 ![JarvisDEX desktop with labelled Android shortcuts and a taskbar](docs/desktop.png)
 
-### What you need for USB
+**Upgrading from a wireless preview?** Exit JarvisDEX from the Windows tray and extract 3.0 into a fresh folder. This release is USB only. No companion APK, QR pairing or accessibility permission is needed. If you enabled JarvisDEX PC control, turn it off in Android Accessibility. You can uninstall the companion.
+
+## What you need
 
 - A 64-bit Windows PC with the [Microsoft .NET 8 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). Choose **Desktop Runtime**, which includes WPF.
-- An Android phone, a USB **data** cable and a PC you trust. USB Desktop requires USB debugging. No root, bootloader unlock or Shizuku service is needed.
+- An Android phone, a USB **data** cable and a PC you trust. This version requires USB debugging. No root, bootloader unlock or Shizuku service is needed.
 - A network connection for the first download of [scrcpy 5.2](https://github.com/Genymobile/scrcpy/releases/tag/v5.2). Phone traffic uses the USB connection.
 - Tested with Windows 11 and a POCO M8 5G running Android 16. Secondary display support, hardware video encoders and manufacturer restrictions vary.
 
-### Set up USB in three steps
+## Set up in three steps
 
 1. **Prepare the PC.** Extract the entire release ZIP into a writable folder and run `JarvisDEX.exe`. The executable is unsigned. Verify the release ZIP with the SHA-256 on the release page before opening it. The setup wizard offers to download the official Windows x64 scrcpy archive. It verifies a pinned SHA-256 before extracting the runtime beside JarvisDEX.
 2. **Connect the phone.** Enable [Developer options and USB debugging](https://developer.android.com/studio/debug/dev-options). Usually this means tapping **Build number** seven times under **About phone**. Xiaomi devices can use the OS version instead. Unlock the phone, connect the cable and approve the debugging prompt only for a trusted computer.
-3. **Choose the device.** Select your phone in the wizard and choose **Use this phone**, then **Open desktop**. If multiple phones are connected, check the last four characters of the serial number. The selection stays local. Run the wizard again from **Settings → USB Desktop setup**.
+3. **Choose the device.** Select your phone in the wizard and choose **Use this phone**, then **Open desktop**. If multiple phones are connected, check the last four characters of the serial number. The selection stays local. Run the wizard again from **Settings → Quick setup / choose phone**.
 
 ![Interactive setup with the scrcpy download option](docs/setup.png)
 
 For an offline installation, extract the contents of the official scrcpy 5.2 Windows x64 ZIP into a folder named `runtime` beside JarvisDEX.exe. The expected files include `runtime/adb.exe`, `runtime/scrcpy.exe` and `runtime/scrcpy-server`.
 
 ## Using the desktop
+
+Press **Ctrl + K** to open Start. The Desktop tab shows pinned apps. Switch to All apps to search everything available on the connected phone.
+
+![JarvisDEX Start menu with the Desktop tab and resolution controls](docs/start.png)
+
+The screenshots use a sample layout with default shortcuts. Your icons and app names come from your phone.
 
 | Action | How |
 | --- | --- |
@@ -74,7 +58,7 @@ Use Windows Snap to arrange the separate app windows. Start at 720p with one app
 ADB gives an authorized computer broad access to the phone. Do not use shared computers you do not trust. Disable USB debugging or revoke debugging authorizations from Developer options when finished. Exiting JarvisDEX does not revoke ADB access.
 
 - JarvisDEX keeps the selected device ID, pinned package names, display preference and wallpaper path in `%LOCALAPPDATA%\JarvisDEX`. Optional sign-in launch uses the current user's Windows Run key.
-- App icons are read into memory on connection. A small helper runs under the Android shell and JarvisDEX requests removal of its temporary JAR afterward. USB mode does not install the Wi-Fi companion. An interrupted transfer can leave a temporary file.
+- App icons are read into memory on connection. A small helper runs under the Android shell and JarvisDEX requests removal of its temporary JAR afterward. No companion APK is installed. An interrupted transfer can leave a temporary file.
 - App audio stays on the phone. Automatic clipboard synchronization is disabled. Dropping an APK directly onto a scrcpy window can trigger installation. Use the JarvisDEX desktop for ordinary file transfers.
 - No JarvisDEX account, analytics service or cloud relay is used. Phone apps still use their own networks as usual.
 - Protected video or secure apps may display a blank window. Some manufacturers restrict simulated input. JarvisDEX does not bypass these controls.
@@ -93,8 +77,6 @@ ADB gives an authorized computer broad access to the phone. Do not use shared co
 
 ## Build from source
 
-For the Android APK, see [Building the APK](docs/WiFi.md#building-the-apk). The following instructions build the Windows app.
-
 Use Windows x64, PowerShell, .NET 8 SDK, JDK 17 with `javac` on PATH, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the Android SDK directory.
 
 ```powershell
@@ -112,5 +94,3 @@ The script compiles the Java helper, converts it to DEX with D8, publishes the W
 - `src/Setup.cs` handles the runtime download, checksum check and device picker.
 - `android/JarvisIcons.java` asks Android's package manager for app drawables. It uses an internal Android API that may differ between versions.
 - [scrcpy](https://github.com/Genymobile/scrcpy) supplies virtual displays and input. JarvisDEX starts a separate process for each window. The upstream archive is downloaded separately and retains its own licenses.
-
-- `src/WifiWindow.cs` provides the QR pairing and Wi-Fi receiver. The Android scanner, file exchange and screen capture service live in `companion/`. See [third-party notices](docs/WiFi.md#building-the-apk).

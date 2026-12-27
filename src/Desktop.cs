@@ -47,7 +47,7 @@ public partial class PanelWindow
     void SizePanel()
     {
         Launcher.Height = Math.Min(590, Math.Max(380, ActualHeight - 123));
-        DesktopScroll.Width = wireless ? (PhoneApps?336:225) : ActualWidth >= 1300 ? 442 : 336; ArrangePanel();
+        DesktopScroll.Width = ActualWidth >= 1300 ? 442 : 336;
     }
     void InitDesktop()
     {
@@ -64,7 +64,7 @@ public partial class PanelWindow
     void DesktopClick(object sender, MouseButtonEventArgs e) { if (Launcher.IsVisible) { HideStart(); e.Handled = true; } }
     void ToggleStart(object sender, RoutedEventArgs e) { if (Launcher.IsVisible) HideStart(); else Open(All); }
     void Find(object sender, RoutedEventArgs e) => Open(All);
-    void OpenFiles(object sender, RoutedEventArgs e) { if (wireless) { ShowPanel(); wifi.PickSave(); } else Open(Files); }
+    void OpenFiles(object sender, RoutedEventArgs e) => Open(Files);
     void Open(Button page)
     {
         Launcher.Visibility = Visibility.Visible; Start.Background = ColorOf("#36415E"); Tab(page, null); Query.Focus(); Query.SelectAll();
@@ -74,7 +74,7 @@ public partial class PanelWindow
     void LayoutCards()
     {
         double w = Scroll.ViewportWidth; if (w < 150) return;
-        foreach (Button card in Cards.Children.OfType<Button>()) card.Width = Math.Floor(w / (view == Files && !wireless ? 2 : 6)) - .5;
+        foreach (Button card in Cards.Children.OfType<Button>()) card.Width = Math.Floor(w / (view == Files ? 2 : 6)) - .5;
     }
     async Task FetchIcons(int gen)
     {
@@ -120,13 +120,12 @@ public partial class PanelWindow
     {
         var item = new MenuItem { Header = label }; item.Click += (_, _) => act(); m.Items.Add(item);
     }
-    void SavePins() { File.WriteAllLines(PhoneApps?wifiPinsPath:pinfile, pins); Draw(); }
+    void SavePins() { File.WriteAllLines(pinfile, pins); Draw(); }
     void TileMenu(Button tile, string k)
     {
         var m = new ContextMenu(); bool pinned = pins.Contains(k);
         Choice(m, pinned ? "Remove from desktop" : "Add to desktop", () => { if (!pins.Remove(k)) pins.Add(k); SavePins(); });
         if (pinned) Choice(m, "Move to first position", () => { pins.Remove(k); pins.Insert(0, k); SavePins(); });
-        if (panes.ContainsKey(k)) Choice(m,"Close view",()=>ClosePane(k));
         if (sessions.ContainsKey(k)) Choice(m, "Close window", () => CloseApp(k));
         tile.ContextMenu = m;
     }
@@ -156,13 +155,12 @@ public partial class PanelWindow
     void CloseApp(string k) { if (sessions.TryGetValue(k, out var p)) try { p.CloseMainWindow(); } catch { } }
     void MinimizeApps(object sender, RoutedEventArgs e)
     {
-        HideStart(); if (wireless) {FrameBox.Visibility = Visibility.Collapsed;foreach(var pane in panes.Values)pane.Box.Visibility=Visibility.Collapsed;} foreach (var p in sessions.Values) try { p.Refresh(); if (p.MainWindowHandle != IntPtr.Zero) ShowWindow(p.MainWindowHandle, 6); } catch { }
+        HideStart(); foreach (var p in sessions.Values) try { p.Refresh(); if (p.MainWindowHandle != IntPtr.Zero) ShowWindow(p.MainWindowHandle, 6); } catch { }
     }
     void Draw()
     {
-        Shortcuts.Children.Clear(); Tasks.Children.Clear(); if (wireless && !PhoneApps) { DesktopScroll.Width = 225; Tools(Shortcuts, 0); Tools(Tasks, 2); MenuDraw(); return; }
-        if(PhoneApps)DesktopScroll.Width=336;
-        if ((!ready&&!PhoneApps) || apps.Count == 0)
+        Shortcuts.Children.Clear(); Tasks.Children.Clear();
+        if (!ready || apps.Count == 0)
         {
             Shortcuts.Children.Add(new TextBlock { Text = ready ? "Loading apps…" : "Connect your phone via USB", TextWrapping = TextWrapping.Wrap, FontSize = 15, Margin = new Thickness(8) });
         }
@@ -170,7 +168,7 @@ public partial class PanelWindow
         {
             foreach (var k in pins.Where(apps.ContainsKey)) Shortcuts.Children.Add(Shortcut(k, true));
             if (Shortcuts.Children.Count == 0) Shortcuts.Children.Add(new TextBlock { Text = "Right-click an app in Start to add it here.", TextWrapping = TextWrapping.Wrap });
-            var running = PhoneApps ? panes.Keys.ToList() : sessions.Keys.ToList();
+            var running = sessions.Keys.ToList();
             var dock = pins.Where(apps.ContainsKey).Take(5).Concat(running).Distinct();
             foreach (var k in dock)
             {
@@ -190,7 +188,6 @@ public partial class PanelWindow
         Hint.Text = view == Files ? "Search downloads" : "Search apps"; Hint.Visibility = Query.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden;
         Cards.Children.Clear(); if (!Launcher.IsVisible) return; Scroll.ScrollToTop();
         string q = Query.Text.Trim(); bool match(string s) => s.Contains(q, StringComparison.OrdinalIgnoreCase);
-        if (wireless && (!PhoneApps||view==Files)) { Hint.Text = "Search Wi-Fi tools"; Tools(Cards, 1, q); Count.Text = Cards.Children.Count + (Cards.Children.Count == 1 ? " tool" : " tools"); LayoutCards(); return; }
         if (ready && view == Files)
         {
             foreach (var f in downloads.Where(match))
@@ -199,13 +196,13 @@ public partial class PanelWindow
                 var b = Tile(f, row, "Save to PC • " + f); b.Height = 48; b.Click += async (_, _) => { HideStart(); await Receive(f); }; Cards.Children.Add(b);
             }
         }
-        else if (ready||PhoneApps)
+        else if (ready)
         {
             IEnumerable<string> keys = view == Pins ? pins.Where(apps.ContainsKey) : apps.Keys.OrderBy(k => apps[k], StringComparer.CurrentCultureIgnoreCase);
             foreach (var k in keys.Where(k => match(k) || match(apps[k])).OrderByDescending(k => apps[k].StartsWith(q, StringComparison.OrdinalIgnoreCase))) Cards.Children.Add(Shortcut(k, false));
         }
-        int count = Cards.Children.Count; Count.Text = (ready||PhoneApps) ? count + (view == Files ? " file" : " app") + (count == 1 ? "" : "s") : "";
-        if (count == 0) Cards.Children.Add(new TextBlock { Text = !ready&&!PhoneApps ? "Connect your phone by USB." : apps.Count == 0 ? "Loading…" : q != "" ? "No matches found." : view == Files ? "No files in Download." : "Right-click an app to add it to your desktop.", Foreground = ColorOf("#BFC7DE"), Margin = new Thickness(8, 20, 0, 0) });
+        int count = Cards.Children.Count; Count.Text = ready ? count + (view == Files ? " file" : " app") + (count == 1 ? "" : "s") : "";
+        if (count == 0) Cards.Children.Add(new TextBlock { Text = !ready ? "Connect your phone by USB." : apps.Count == 0 ? "Loading…" : q != "" ? "No matches found." : view == Files ? "No files in Download." : "Right-click an app to add it to your desktop.", Foreground = ColorOf("#BFC7DE"), Margin = new Thickness(8, 20, 0, 0) });
         LayoutCards();
     }
 }

@@ -26,7 +26,7 @@ class Dock
         var app = new Application();
         var win = new PanelWindow();
         app.MainWindow = win;
-        if (!args.Contains("--tray")) win.Show(); if (args.Contains("--wifi")) win.OpenWifi(null, null);
+        if (!args.Contains("--tray")) win.Show();
         app.Run();
     }
 }
@@ -68,12 +68,12 @@ public partial class PanelWindow : Window
         DragOver += (_, e) => { e.Effects = ready && e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; };
         Drop += async (_, e) => { if (e.Data.GetData(DataFormats.FileDrop) is string[] paths) await Upload(paths); };
         Scroll.SizeChanged += (_, _) => LayoutCards();
-
+        InitializeSetup();
         timer.Interval = TimeSpan.FromSeconds(3); timer.Tick += async (_, _) => { ClockTick(); if (signal.WaitOne(0)) Reveal(); await Check(); }; timer.Start();
-        Send.IsEnabled = Mirror.IsEnabled = false; InitializeSetup(); Draw(); Loaded += (_, _) => Draw(); Dispatcher.InvokeAsync(async () => await Check());
+        Send.IsEnabled = Mirror.IsEnabled = false; Draw(); Loaded += (_, _) => Draw(); Dispatcher.InvokeAsync(async () => await Check());
     }
     void Reveal() { Show(); if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); }
-    void Quit() { wifi?.Close(); exit = true; foreach (var p in sessions.Values.ToArray()) try { p.CloseMainWindow(); } catch { } Close(); Application.Current.Shutdown(); }
+    void Quit() { exit = true; foreach (var p in sessions.Values.ToArray()) try { p.CloseMainWindow(); } catch { } Close(); Application.Current.Shutdown(); }
     static ProcessStartInfo StartInfo(string exe, params string[] args)
     {
         var si = new ProcessStartInfo(Path.Combine(bin, exe + ".exe")) { WorkingDirectory = bin, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };
@@ -95,13 +95,12 @@ public partial class PanelWindow : Window
     async Task Check()
     {
         if (settingUp) { await Scan(); return; }
-        if (wireless) return;
         if (!HasRuntime() || Device == "") { Status.Text = "Setup needed"; return; }
         if (busy) return; busy = true;
         try
         {
             string list = await Run(7, "adb", "devices", "-l");
-            if (wireless || settingUp) return; var line = list.Split('\n').FirstOrDefault(s => s.StartsWith(Device + "\t") || s.StartsWith(Device + " "));
+            var line = list.Split('\n').FirstOrDefault(s => s.StartsWith(Device + "\t") || s.StartsWith(Device + " "));
             bool ok = line != null && Regex.IsMatch(line, @"^\S+\s+device\b");
             if (!ok)
             {
@@ -143,11 +142,11 @@ public partial class PanelWindow : Window
         catch (Exception e) { Say(e.Message); }
         finally { refreshing = false; }
     }
-    async void Reload(object s, RoutedEventArgs e) { if (wireless) { ShowPanel(); return; } if (!ready) await Check(); else await RefreshData(); }
+    async void Reload(object s, RoutedEventArgs e) { if (!ready) await Check(); else await RefreshData(); }
     void ShowMirror(object s, RoutedEventArgs e) => Launch("mirror", "Phone");
     async void Launch(string k, string name)
     {
-        HideStart(); if(wireless){await OpenPhoneApp(k);return;} if (!ready || settingUp) return;
+        HideStart(); if (!ready || settingUp) return;
         if (sessions.TryGetValue(k, out var old) && !old.HasExited) { old.Refresh(); var h = old.MainWindowHandle; if (h != IntPtr.Zero) { ShowWindow(h, 9); SetForegroundWindow(h); } return; }
         var args = new List<string> { "-s", Device, "--no-clipboard-autosync", "--no-audio", "--max-fps=60", "--video-bit-rate=10M", "--window-title=" + name + "  |  JarvisDEX", "--push-target=/sdcard/Download/" };
         if (k != "mirror") { args.Add("--new-display=" + sizes[res]); args.Add("--start-app=" + k); args.Add("--no-vd-destroy-content"); args.Add(res == 3 ? "--window-height=680" : "--window-width=" + Math.Min(1100, (int)(SystemParameters.WorkArea.Width * .77))); }
@@ -179,7 +178,6 @@ public partial class PanelWindow : Window
     }
     void SelectFiles(object s, RoutedEventArgs e)
     {
-        if (wireless) { HideStart(); ShowPanel(); wifi.PickSend(); return; }
         HideStart(); var f = new Microsoft.Win32.OpenFileDialog { Multiselect = true, Title = "Send to Android • Download" };
         if (f.ShowDialog() == true) _ = Upload(f.FileNames);
     }
@@ -223,11 +221,11 @@ public partial class PanelWindow : Window
     const string Startup = @"Software\Microsoft\Windows\CurrentVersion\Run";
     void Prefs(object s, RoutedEventArgs e)
     {
-        var menu = new ContextMenu(); Choice(menu, "Wi-Fi Share (no debugging)", () => OpenWifi(null, null)); Choice(menu, "USB Desktop setup", BeginSetup);
+        var menu = new ContextMenu(); Choice(menu, "Quick setup / choose phone", BeginSetup);
         using var key = Registry.CurrentUser.OpenSubKey(Startup);
         var auto = new MenuItem { Header = "Start at Windows sign-in", IsCheckable = true, IsChecked = key?.GetValue("JarvisDEX") != null };
         auto.Click += (_, _) => { try { using var reg = Registry.CurrentUser.CreateSubKey(Startup); if (auto.IsChecked) reg.SetValue("JarvisDEX", "\"" + Environment.ProcessPath + "\" --tray"); else reg.DeleteValue("JarvisDEX", false); } catch (Exception ex) { Say(ex.Message); } };
-        menu.Items.Add(auto); Choice(menu, "Choose wallpaper…", () => Wallpaper(null, null)); Choice(menu, "Restore dusk wallpaper", () => ResetWall(null, null)); Choice(menu, "Toggle full screen    F11", () => Full(null, null)); if (!wireless) Choice(menu, "Refresh apps and icons", () => Reload(null, null));
+        menu.Items.Add(auto); Choice(menu, "Choose wallpaper…", () => Wallpaper(null, null)); Choice(menu, "Restore dusk wallpaper", () => ResetWall(null, null)); Choice(menu, "Toggle full screen    F11", () => Full(null, null)); Choice(menu, "Refresh apps and icons", () => Reload(null, null));
         var help = new MenuItem { Header = "Open quick guide" }; help.Click += (_, _) => Process.Start(new ProcessStartInfo("notepad.exe") { ArgumentList = { Path.Combine(root, "Guide.txt") }, UseShellExecute = false }); menu.Items.Add(help);
         var quit = new MenuItem { Header = "Exit JarvisDEX" }; quit.Click += (_, _) => Quit(); menu.Items.Add(quit);
         menu.PlacementTarget = Options; menu.IsOpen = true;

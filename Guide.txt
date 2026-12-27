@@ -1,20 +1,6 @@
 JarvisDEX   /   Quick guide for Windows x64
 
-WI-FI SHARE  /  No Developer options needed
-Install the matching JarvisDEX.apk from the GitHub release on Android 10+.
-Windows opens Wi-Fi Share first. Click Pair phone to restore the viewer. Use the phone
-app to scan the code. Enter the phone address on Windows and click Connect.
-Use the same trusted LAN. Codes expire in two minutes. Share screen requires
-Android approval and is view-only. Send files up to 16 MiB in either direction.
-Tap Stop sharing or Disconnect when done. No scrcpy download needed for Wi-Fi.
-https://github.com/CerealNose/JarvisDEX/blob/main/docs/WiFi.md
-
-Drag the viewer by its title bar. Use Snapshot to save a shared frame as PNG.
-The phone controls apps. The Wi-Fi desktop provides sharing and file tools.
-You can optionally remember the phone address. Pairing still requires a fresh QR.
-
-USB DESKTOP  /  OPTIONAL
-End the Wi-Fi session and choose Settings > USB Desktop setup.
+FIRST CONNECTION
 Extract the ZIP to a writable folder. Install Microsoft .NET 8 Desktop Runtime
 (x64) if prompted, then open JarvisDEX.exe. The setup guide can download and
 verify scrcpy 5.2 with ADB. Plug in your phone with a USB data cable. Enable
@@ -47,7 +33,7 @@ clipboard sync is off. Use Mirror phone for apps that need the main display.
 Protected content may stay blank. Keep USB debugging limited to trusted PCs.
 
 HELP
-Settings > USB Desktop setup lets you switch phones after closing app windows.
+Settings > Quick setup lets you switch phones after closing app windows.
 Settings > Refresh apps and icons reloads the app list. Use a data cable and
 check the Android USB driver if the phone is missing.
 https://github.com/CerealNose/JarvisDEX

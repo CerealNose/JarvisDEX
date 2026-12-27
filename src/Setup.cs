@@ -17,23 +17,19 @@ public partial class PanelWindow
     const string Digest = "F5F70ED1F7FA09577F1B6D79743623BFD52F325C5E4D3C37EEC6771D8234E0FA";
     static string phoneFile = Path.Combine(prefs, "device.txt");
     static string Device = "";
+    static bool IsUsbId(string id) => Regex.IsMatch(id, @"\A[A-Za-z0-9_.-]+\z") && !id.StartsWith("emulator-") && !id.Contains("_adb-tls-");
     bool settingUp, installing;
     int page;
     Dictionary<string, string> devices = new();
     static bool HasRuntime() => new[] { "adb.exe", "scrcpy.exe", "scrcpy-server" }.All(n => File.Exists(Path.Combine(bin, n)));
     void InitializeSetup()
     {
-        if (File.Exists(phoneFile)) Device = File.ReadAllText(phoneFile).Trim();
-        if (!HasRuntime() || Device == "" || !File.Exists(modePath) || File.ReadAllText(modePath).Trim() == "wifi")
-        {
-            wireless = true; ConfigureMode(); Loaded += (_, _) => { if (wireless) ShowPanel(); };
-        }
+        if (File.Exists(phoneFile)) { var saved=File.ReadAllText(phoneFile).Trim(); if(IsUsbId(saved)) Device=saved; }
+        if (!HasRuntime() || Device == "") { Show(); BeginSetup(); }
     }
     void BeginSetup()
     {
         if (transfer || sessions.Count > 0 || refreshing) { Say("Finish transfers and close phone windows before setup."); return; }
-        if (wifi?.Paired == true || wifi?.Pending == true) { Say("End the Wi-Fi session before USB setup."); return; }
-        EndPanel(null, null);
         HideStart(); settingUp = true; Guide.Visibility = Visibility.Visible; page = 0; Page();
     }
     void Page()
@@ -74,7 +70,7 @@ public partial class PanelWindow
             {
                 var m = Regex.Match(line, @"^([A-Za-z0-9_.-]+)\s+device\b"); if (!m.Success) continue;
                 var id = m.Groups[1].Value;
-                if (id.StartsWith("emulator-") || id.Contains("_adb-tls-")) continue;
+                if (!IsUsbId(id)) continue;
                 string model = Regex.Match(line, @"model:(\S+)").Groups[1].Value.Replace('_', ' ');
                 current[id] = (model == "" ? "Android" : model) + "   •   …" + id[Math.Max(0, id.Length - 4)..];
             }
@@ -122,13 +118,13 @@ public partial class PanelWindow
         if (PhonePicker.SelectedItem is not ComboBoxItem phone) return;
         try
         {
-            wireless = false; File.WriteAllText(modePath, "usb"); ConfigureMode(); SizePanel(); File.WriteAllText(phoneFile, (string)phone.Tag); Device = (string)phone.Tag; ready = false; epoch++; apps.Clear(); downloads.Clear(); icons.Clear(); Query.Clear(); Draw();
+            File.WriteAllText(phoneFile, (string)phone.Tag); Device = (string)phone.Tag; ready = false; epoch++; apps.Clear(); downloads.Clear(); icons.Clear(); Query.Clear(); Draw();
             EndSetup(); await Check();
         }
         catch (Exception ex) { SetupStatus.Text = ex.Message; }
     }
     void EndSetup() { settingUp = false; Guide.Visibility = Visibility.Collapsed; KeyboardFocus(); }
     void KeyboardFocus() { System.Windows.Input.Keyboard.ClearFocus(); }
-    void Later(object sender, RoutedEventArgs e) { if (!installing) { EndSetup(); if (wireless) ShowPanel(); } }
+    void Later(object sender, RoutedEventArgs e) { if (!installing) EndSetup(); }
     void BackPage(object sender, RoutedEventArgs e) { if (page > 0) { page--; Page(); } }
 }
