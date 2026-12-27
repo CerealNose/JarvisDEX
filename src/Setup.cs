@@ -30,7 +30,7 @@ public partial class PanelWindow
     void BeginSetup()
     {
         if (transfer || sessions.Count > 0 || refreshing) { Say("Finish transfers and close phone windows before setup."); return; }
-        HideStart(); settingUp = true; Guide.Visibility = Visibility.Visible; page = 0; Page();
+        HideStart(); settingUp = true; StopAwake(); Guide.Visibility = Visibility.Visible; page = 0; Page();
     }
     void Page()
     {
@@ -53,8 +53,8 @@ public partial class PanelWindow
         else
         {
             SetupTitle.Text = "Your desktop is ready";
-            SetupText.Text = "Open Start or press Ctrl + K to find an app. Right-click an app to put it on the desktop. Drag shortcuts to reorder them. Use F11 for full screen, or Mirror for apps that need the main display.";
-            SetupStatus.Text = "Privacy tip  •  App windows can stay visible when the phone locks. Press Win + L to lock Windows before stepping away.";
+            SetupText.Text = "Press Ctrl + K to find apps. Right-click an app to pin it. To prevent idle locking, choose Settings > Keep phone awake over USB and unlock once. The phone screen can stay lit.";
+            SetupStatus.Text = "Privacy tip  •  Lock the phone manually and press Win + L before leaving. Windows lock pauses keep awake.";
             SetupNext.Content = "Open desktop";
         }
     }

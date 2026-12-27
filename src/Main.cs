@@ -68,12 +68,12 @@ public partial class PanelWindow : Window
         DragOver += (_, e) => { e.Effects = ready && e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; };
         Drop += async (_, e) => { if (e.Data.GetData(DataFormats.FileDrop) is string[] paths) await Upload(paths); };
         Scroll.SizeChanged += (_, _) => LayoutCards();
-        InitializeSetup();
+        InitAwake(); InitializeSetup();
         timer.Interval = TimeSpan.FromSeconds(3); timer.Tick += async (_, _) => { ClockTick(); if (signal.WaitOne(0)) Reveal(); await Check(); }; timer.Start();
         Send.IsEnabled = Mirror.IsEnabled = false; Draw(); Loaded += (_, _) => Draw(); Dispatcher.InvokeAsync(async () => await Check());
     }
     void Reveal() { Show(); if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); }
-    void Quit() { exit = true; foreach (var p in sessions.Values.ToArray()) try { p.CloseMainWindow(); } catch { } Close(); Application.Current.Shutdown(); }
+    void Quit() { exit = true; StopAwake(); foreach (var p in sessions.Values.ToArray()) try { p.CloseMainWindow(); } catch { } Close(); Application.Current.Shutdown(); }
     static ProcessStartInfo StartInfo(string exe, params string[] args)
     {
         var si = new ProcessStartInfo(Path.Combine(bin, exe + ".exe")) { WorkingDirectory = bin, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };
@@ -124,7 +124,7 @@ public partial class PanelWindow : Window
             }
         }
         catch (Exception e) { Say(e.Message); }
-        finally { busy = false; }
+        finally { busy = false; SyncAwake(); }
     }
     async Task RefreshData()
     {
@@ -154,10 +154,10 @@ public partial class PanelWindow : Window
         Process p = null;
         try
         {
-            p = Process.Start(StartInfo("scrcpy", args.ToArray())); sessions[k] = p; Draw(); Say("Opening " + name + "…  Unlock your phone if needed.");
+            p = Process.Start(StartInfo("scrcpy", args.ToArray())); sessions[k] = p; Draw(); Say("Opening " + name + "…");
             var stdout = p.StandardOutput.ReadToEndAsync(); var stderr = p.StandardError.ReadToEndAsync();
             await p.WaitForExitAsync(); string log = await stderr + "\n" + await stdout;
-            if (sessions.GetValueOrDefault(k) == p) sessions.Remove(k); Draw();
+            if (sessions.GetValueOrDefault(k) == p) sessions.Remove(k); SyncAwake(); Draw();
             if (p.ExitCode != 0 || log.Contains("ERROR:")) { Say(name + " could not run in its own window. Try Mirror phone."); Note.ToolTip = log.Trim().Split('\n').TakeLast(5).Aggregate((a, b) => a + "\n" + b); }
         }
         catch (Exception e) { sessions.Remove(k); Say(e.Message); }
@@ -225,7 +225,7 @@ public partial class PanelWindow : Window
         using var key = Registry.CurrentUser.OpenSubKey(Startup);
         var auto = new MenuItem { Header = "Start at Windows sign-in", IsCheckable = true, IsChecked = key?.GetValue("JarvisDEX") != null };
         auto.Click += (_, _) => { try { using var reg = Registry.CurrentUser.CreateSubKey(Startup); if (auto.IsChecked) reg.SetValue("JarvisDEX", "\"" + Environment.ProcessPath + "\" --tray"); else reg.DeleteValue("JarvisDEX", false); } catch (Exception ex) { Say(ex.Message); } };
-        menu.Items.Add(auto); Choice(menu, "Choose wallpaper…", () => Wallpaper(null, null)); Choice(menu, "Restore dusk wallpaper", () => ResetWall(null, null)); Choice(menu, "Toggle full screen    F11", () => Full(null, null)); Choice(menu, "Refresh apps and icons", () => Reload(null, null));
+        menu.Items.Add(auto); AddAwakeOption(menu); Choice(menu, "Choose wallpaper…", () => Wallpaper(null, null)); Choice(menu, "Restore dusk wallpaper", () => ResetWall(null, null)); Choice(menu, "Toggle full screen    F11", () => Full(null, null)); Choice(menu, "Refresh apps and icons", () => Reload(null, null));
         var help = new MenuItem { Header = "Open quick guide" }; help.Click += (_, _) => Process.Start(new ProcessStartInfo("notepad.exe") { ArgumentList = { Path.Combine(root, "Guide.txt") }, UseShellExecute = false }); menu.Items.Add(help);
         var quit = new MenuItem { Header = "Exit JarvisDEX" }; quit.Click += (_, _) => Quit(); menu.Items.Add(quit);
         menu.PlacementTarget = Options; menu.IsOpen = true;

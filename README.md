@@ -8,7 +8,7 @@ Open Android apps in resizable windows on your PC over USB. Your phone runs the 
 
 ![JarvisDEX desktop with labelled Android shortcuts and a taskbar](docs/desktop.png)
 
-**Upgrading from a wireless preview?** Exit JarvisDEX from the Windows tray and extract 3.0 into a fresh folder. This release is USB only. No companion APK, QR pairing or accessibility permission is needed. If you enabled JarvisDEX PC control, turn it off in Android Accessibility. You can uninstall the companion.
+**Upgrading from a wireless preview?** Exit JarvisDEX from the Windows tray and extract 3.1 into a fresh folder. This release is USB only. No companion APK, QR pairing or accessibility permission is needed. If you enabled JarvisDEX PC control, turn it off in Android Accessibility. You can uninstall the companion.
 
 ## What you need
 
@@ -26,6 +26,15 @@ Open Android apps in resizable windows on your PC over USB. Your phone runs the 
 ![Interactive setup with the scrcpy download option](docs/setup.png)
 
 For an offline installation, extract the contents of the official scrcpy 5.2 Windows x64 ZIP into a folder named `runtime` beside JarvisDEX.exe. The expected files include `runtime/adb.exe`, `runtime/scrcpy.exe` and `runtime/scrcpy-server`.
+
+## Avoid repeated unlocks
+
+1. Unlock your phone and connect it by USB. Wait for **USB connected**.
+2. Click the gear on the taskbar and enable **Keep phone awake over USB**. The preference is saved on this PC. It is off by default on new installations.
+3. Leave the desktop or an app window open. JarvisDEX runs one control-only scrcpy session to prevent idle sleep while charging. The screen may stay lit. Reduce brightness if needed.
+4. Before walking away, lock the phone manually and press **Win + L**. Windows lock pauses keep awake. To end it, uncheck the option, exit from the tray or unplug the cable. Android normally restores its previous charging behavior when the session ends.
+
+This setting cannot unlock a locked phone, bypass an app PIN or override device policies. After a reboot or manual lock, unlock the phone yourself. If the PC crashes, disconnect the cable and check **Developer options > Stay awake** on Android.
 
 ## Using the desktop
 
@@ -57,7 +66,7 @@ Use Windows Snap to arrange the separate app windows. Start at 720p with one app
 
 ADB gives an authorized computer broad access to the phone. Do not use shared computers you do not trust. Disable USB debugging or revoke debugging authorizations from Developer options when finished. Exiting JarvisDEX does not revoke ADB access.
 
-- JarvisDEX keeps the selected device ID, pinned package names, display preference and wallpaper path in `%LOCALAPPDATA%\JarvisDEX`. Optional sign-in launch uses the current user's Windows Run key.
+- JarvisDEX keeps the selected device ID, pinned package names, display preference, keep-awake preference and wallpaper path in `%LOCALAPPDATA%\JarvisDEX`. Optional sign-in launch uses the current user's Windows Run key.
 - App icons are read into memory on connection. A small helper runs under the Android shell and JarvisDEX requests removal of its temporary JAR afterward. No companion APK is installed. An interrupted transfer can leave a temporary file.
 - App audio stays on the phone. Automatic clipboard synchronization is disabled. Dropping an APK directly onto a scrcpy window can trigger installation. Use the JarvisDEX desktop for ordinary file transfers.
 - No JarvisDEX account, analytics service or cloud relay is used. Phone apps still use their own networks as usual.
