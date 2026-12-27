@@ -18,7 +18,7 @@ try{
  if((Get-FileHash $lib).Hash -ne '8D8064C1636FDAEF7189DD9055C7D59950A8940A12F2293956446EC3C109FD82'){throw 'ZXing checksum mismatch'}
  & "$Tools\aapt2.exe" compile --dir res -o "$stage\res.zip"; Check-BuildStep
  & "$Tools\aapt2.exe" link -I $AndroidJar --manifest AndroidManifest.xml -o "$stage\base.apk" "$stage\res.zip"; Check-BuildStep
- javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$AndroidJar;$Tools\core-lambda-stubs.jar" -classpath $lib -d "$stage\classes" Home.java Link.java Projection.java; Check-BuildStep
+ javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$AndroidJar;$Tools\core-lambda-stubs.jar" -classpath $lib -d "$stage\classes" Home.java Link.java Projection.java Catalog.java; Check-BuildStep
  jar cf "$stage\code.jar" -C "$stage\classes" .; Check-BuildStep
  & "$Tools\d8.bat" --min-api 29 --lib $AndroidJar --output "$stage\dex" "$stage\code.jar" $lib; Check-BuildStep
  jar uf "$stage\base.apk" -C "$stage\dex" classes.dex; Check-BuildStep

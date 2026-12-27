@@ -22,7 +22,7 @@ import com.google.zxing.qrcode.QRCodeReader;
 public class Home extends Activity {
  LinearLayout box;
  TextView address,state,help;
- Button pair,share,send,save,discard,leave;
+ Button pair,share,send,save,discard,leave,desktop;
  Camera camera;
  TextureView preview;
  boolean scanning;
@@ -51,7 +51,14 @@ public class Home extends Activity {
    if(Link.wifi(this)==null){Link.show("Connect to Wi-Fi first");return;}
    if(checkSelfPermission(android.Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{android.Manifest.permission.CAMERA},1);else scan();
   });
-  share=button("Share screen",mint,v->{
+  desktop=button("Share app icons",mint,v->{
+   Link l=Link.live;if(l==null||!l.connected)return;
+   if(l.catalog.enabled()){l.catalog.stop();return;}
+   new AlertDialog.Builder(this).setTitle("Share your apps with this PC?")
+    .setMessage("JarvisDEX will send launcher names, package IDs and icons to the paired PC for this session. PC shortcuts can open these apps on your phone while JarvisDEX is in front. Screen sharing is separate.")
+    .setNegativeButton("Cancel",null).setPositiveButton("Share apps",(dialog,which)->{if(l==Link.live)l.catalog.start();}).show();
+  });
+  share=button("Share screen",lilac,v->{
    if(Link.sharing)stopService(new Intent(this,Projection.class));
    else startActivityForResult(getSystemService(MediaProjectionManager.class).createScreenCaptureIntent(),10);
   });
@@ -62,7 +69,7 @@ public class Home extends Activity {
   });
   discard=button("Discard file",0xff37334d,v->{Link.incoming=null;Link.show("File discarded");});
   leave=button("Disconnect",0xff493044,v->{Link l=Link.live;if(l!=null)l.end("Disconnected");});
-  label("Screen sharing is view-only. No audio, remote control or USB debugging is needed. Files up to 16 MiB.",13,muted,18);
+  label("Screen sharing is view-only. Use your phone for input. No USB debugging needed. Files up to 16 MiB.",13,muted,18);
  }
  protected void onResume(){super.onResume();Link.ui=this;render();}
  protected void onPause(){super.onPause();stopScan();Link.ui=null;}
@@ -70,8 +77,10 @@ public class Home extends Activity {
  void render(){
   InetAddress ip=Link.wifi(this);address.setText(ip==null?"Wi-Fi disconnected":"Phone  "+ip.getHostAddress());
   Link l=Link.live;boolean ok=l!=null&&l.connected;state.setText(Link.status);
-  help.setText(scanning?"Point your camera at the code in JarvisDEX on your PC.":ok?"Select Share screen, then choose an app or the entire display in Android. Stop sharing at any time.":l!=null?"Enter the phone address above in the Windows Wi-Fi window and press Connect.":"1   Open Wi-Fi on JarvisDEX for Windows.\n2   Scan the QR code with this app.\n3   Enter this phone’s address on the PC.");
+  help.setText(scanning?"Point your camera at the code in JarvisDEX on your PC.":ok?"Share app icons for the desktop. Keep JarvisDEX in front to open shortcuts. Screen sharing is optional.":l!=null?"Enter the phone address above in the Windows Wi-Fi window and press Connect.":"1   Open Wi-Fi on JarvisDEX for Windows.\n2   Scan the QR code with this app.\n3   Enter this phone’s address on the PC.");
   pair.setVisibility(l==null?0:8);pair.setText(scanning?"Cancel scan":"Scan pairing code");
+  desktop.setVisibility(ok?0:8);
+  if(ok){desktop.setEnabled(!l.catalog.loading());desktop.setText(l.catalog.loading()?"Sending icons…":l.catalog.enabled()?"Stop sharing app icons":"Share app icons");}
   share.setVisibility(ok?0:8);share.setText(Link.sharing?"Stop sharing":"Share screen");send.setVisibility(ok?0:8);leave.setVisibility(l==null?8:0);
   byte[] data=Link.incoming;save.setVisibility(data==null?8:0);discard.setVisibility(data==null?8:0);
   if(data!=null)save.setText("Save  •  "+filename(data));

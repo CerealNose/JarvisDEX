@@ -23,6 +23,7 @@ final class Link {
  volatile DataOutputStream output;
  volatile boolean connected;
  final Context context;
+ final Catalog catalog=new Catalog(this);
  static void show(String text){
   status=text;main.post(()->{if(ui!=null)ui.render();});
  }
@@ -79,6 +80,10 @@ final class Link {
     int type=in.readUnsignedByte(),n=in.readInt();
     if(n<0||n>LIMIT+512)throw new IOException();
     if(type==0&&n==0){send(0,new byte[0]);continue;}
+    if(type==9&&n>0&&n<=255){
+     byte[] id=new byte[n];in.readFully(id);
+     catalog.request(new String(id,"UTF-8"));continue;
+    }
     if(type==5 && n==65536){byte[] test=new byte[n];in.readFully(test);File file=File.createTempFile("sample",".bin",context.getCacheDir());try{try(FileOutputStream f=new FileOutputStream(file)){f.write(test);}try(DataInputStream f=new DataInputStream(new FileInputStream(file))){f.readFully(test);}send(5,test);}finally{file.delete();}continue;} if(type==3&&n<1024){byte[] msg=new byte[n];in.readFully(msg);show(new String(msg,"UTF-8"));continue;} if(type==2&&n>2){
      byte[] b=new byte[n];in.readFully(b);
      if(incoming!=null){send(3,"Finish saving the previous file first".getBytes("UTF-8"));continue;}
