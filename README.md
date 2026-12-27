@@ -6,7 +6,7 @@ Open Android apps in resizable windows on your PC over USB. Your phone runs the 
 
 **[Download JarvisDEX for Windows x64](https://github.com/CerealNose/JarvisDEX/releases/latest/download/JarvisDEX-win-x64.zip)** · [Release notes and checksum](https://github.com/CerealNose/JarvisDEX/releases/latest) · [Quick guide](Guide.txt)
 
-![JarvisDEX desktop with labelled Android shortcuts and a taskbar](docs/desktop.png)
+![Opening the Android calculator in its own window on the JarvisDEX desktop](docs/demo.gif)
 
 ## Quick start
 
@@ -77,8 +77,10 @@ The screenshots use a sample layout with default shortcuts. Your icons and app n
 | Change resolution | Open Start and select 720p, 1080p, 1440p or Portrait. Reopen the app for the change to take effect. |
 | Use full screen | **F11** toggles the desktop. **Left Alt + F** toggles a scrcpy app window. Right-click inside an Android window for Back. |
 | Mirror the main screen | Click the phone icon on the taskbar. Use this when an app cannot run on a secondary display. |
-| Send files | Drop files on the desktop or use **Start → Send files**. Copies go to the phone’s Download folder. Duplicate names get a suffix. |
+| Send files | Drop files on the desktop or use **Start → Send files**. Copies go to the phone’s Download folder. Duplicate names get a suffix. A progress bar shows how much is copied, and **Cancel** stops the copy. |
 | Save files on Windows | Open **Downloads**, then click a file and choose a destination. This view covers top-level files in Download only. |
+| Hear phone sound on the PC | Turn on **Settings → Play phone sound on this PC**. All phone sound plays through the PC, and not on the phone, while an app window is open. It needs Android 11 or later and is off by default. |
+| Get updates | An **Update** button appears on the taskbar when a newer version is on GitHub. It opens the release page and never installs anything by itself. |
 | Auto-open on connection | Enable **Settings → Start at Windows sign-in**. The X hides the launcher in the tray. Double-click the tray icon to return, or choose Exit to stop monitoring. |
 
 Use Windows Snap to arrange the separate app windows. Start at 720p with one app on lower-powered phones. Some apps move their existing task between displays. Save your work before unplugging, since Android may close or move a task when a display goes away.
@@ -97,9 +99,10 @@ If you used a wireless preview (version 2), JarvisDEX is now USB only. Turn off 
 
 ADB gives an authorized computer broad access to the phone. Do not use shared computers you do not trust. Disable USB debugging or revoke debugging authorizations from Developer options when finished. Exiting JarvisDEX does not revoke ADB access.
 
-- JarvisDEX keeps the selected device ID, pinned package names, display preference, keep-awake preference and wallpaper path in `%LOCALAPPDATA%\JarvisDEX`. Optional sign-in launch uses the current user's Windows Run key.
+- JarvisDEX keeps the selected device ID, pinned package names, display preference, keep-awake, sound and update preferences and wallpaper path in `%LOCALAPPDATA%\JarvisDEX`. Optional sign-in launch uses the current user's Windows Run key.
 - App icons are read into memory on connection. A small helper runs under the Android shell and JarvisDEX requests removal of its temporary JAR afterward. No companion APK is installed. An interrupted transfer can leave a temporary file.
-- App audio stays on the phone. Automatic clipboard synchronization is disabled. Dropping an APK directly onto a scrcpy window can trigger installation. Use the JarvisDEX desktop for ordinary file transfers.
+- App audio stays on the phone unless you turn on **Play phone sound on this PC**. That option plays sound from every app, including notifications, not just the open window. Automatic clipboard synchronization is disabled. Dropping an APK directly onto a scrcpy window can trigger installation. Use the JarvisDEX desktop for ordinary file transfers.
+- JarvisDEX checks GitHub for a new version when it starts and once a day. The request contains no phone or account details, but GitHub can see your IP address. Turn it off with **Settings → Check for updates**.
 - No JarvisDEX account, analytics service or cloud relay is used. Phone apps still use their own networks as usual.
 - Protected video or secure apps may display a blank window. Some manufacturers restrict simulated input. JarvisDEX does not bypass these controls.
 - To uninstall, disable sign-in launch, exit from the tray and delete the extracted folder. Remove the local preferences folder if you want to forget the device and desktop layout.
@@ -131,6 +134,11 @@ The script compiles the Java helper, converts it to DEX with D8, publishes the W
 
 - `src/Main.cs` manages the tray, device polling, scrcpy processes and ADB transfers.
 - `src/Main.xaml` and `src/Desktop.cs` implement the desktop, search, taskbar, wallpaper and shortcuts.
+- `src/Transfer.cs`, `src/Sound.cs` and `src/Updates.cs` handle file progress, phone sound and the update notice.
 - `src/Setup.cs` handles the runtime download, checksum check and device picker.
 - `android/JarvisIcons.java` asks Android's package manager for app drawables. It uses an internal Android API that may differ between versions.
 - [scrcpy](https://github.com/Genymobile/scrcpy) supplies virtual displays and input. JarvisDEX starts a separate process for each window. The upstream archive is downloaded separately and retains its own licenses.
+
+## License
+
+[MIT](LICENSE). scrcpy is downloaded separately and has its own license.

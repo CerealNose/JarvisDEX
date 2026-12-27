@@ -18,7 +18,7 @@
 </StackPanel>
 <ScrollViewer x:Name="DesktopScroll" Margin="15,16,0,8" HorizontalAlignment="Left" Width="336" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PreviewMouseDown="DesktopClick">
 <WrapPanel x:Name="Shortcuts" ItemWidth="104" ItemHeight="104" VerticalAlignment="Top"/></ScrollViewer>
-<Border x:Name="Toast" Visibility="Collapsed" CornerRadius="10" Background="#F21B2037" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" Padding="18,10"><TextBlock Name="Note" FontSize="14" MaxWidth="610" TextWrapping="Wrap"/></Border>
+<Border x:Name="Toast" Visibility="Collapsed" CornerRadius="10" Background="#F21B2037" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" Padding="18,10"><StackPanel><StackPanel Orientation="Horizontal"><TextBlock Name="Note" FontSize="14" MaxWidth="610" TextWrapping="Wrap" VerticalAlignment="Center"/><Button Name="CancelCopy" Content="Cancel" Visibility="Collapsed" Margin="14,0,0,0" Padding="12,5" Background="#404766" Click="CancelTransfer"/></StackPanel><ProgressBar Name="CopyBar" Visibility="Collapsed" Height="5" MinWidth="380" Margin="0,9,0,0" Maximum="100" BorderThickness="0" Background="#404766" Foreground="#A8F4E0"/></StackPanel></Border>
 <Border x:Name="Launcher" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="642" Margin="12,10,0,10" CornerRadius="18" Background="#FB171B2D" BorderBrush="#48C7C9F0" BorderThickness="1">
 <Grid Margin="18,17,18,12">
 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -42,6 +42,7 @@
 <ScrollViewer x:Name="TaskScroll" Grid.Column="1" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Hidden" VerticalAlignment="Center"><StackPanel x:Name="Tasks" Orientation="Horizontal"/></ScrollViewer>
 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
 <Border Width="1" Height="26" Background="#35FFFFFF" Margin="6,0"/>
+<Button Name="Update" Visibility="Collapsed" Background="#404766" Padding="11,7" FontSize="12" Margin="4,0,8,0" ToolTip="See the new version on GitHub" Click="OpenUpdate"/>
 <Button Style="{StaticResource Glyph}" Content="&#xE8B7;" Click="OpenFiles" ToolTip="Downloads"/>
 <Button Name="Mirror" Style="{StaticResource Glyph}" Content="&#xE8EA;" Click="ShowMirror" ToolTip="Mirror phone"/>
 <Button Name="Options" Style="{StaticResource Glyph}" Content="&#xE713;" Click="Prefs" ToolTip="JarvisDEX settings"/>

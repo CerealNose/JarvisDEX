@@ -69,12 +69,12 @@ public partial class PanelWindow : Window
         DragOver += (_, e) => { e.Effects = ready && e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; };
         Drop += async (_, e) => { if (e.Data.GetData(DataFormats.FileDrop) is string[] paths) await Upload(paths); };
         Scroll.SizeChanged += (_, _) => LayoutCards();
-        InitAwake(); InitializeSetup();
-        timer.Interval = TimeSpan.FromSeconds(3); timer.Tick += async (_, _) => { ClockTick(); if (signal.WaitOne(0)) Reveal(); await Check(); }; timer.Start();
+        InitAwake(); InitSound(); InitializeSetup();
+        timer.Interval = TimeSpan.FromSeconds(3); timer.Tick += async (_, _) => { ClockTick(); if (signal.WaitOne(0)) Reveal(); _ = CheckUpdates(); await Check(); }; timer.Start();
         Send.IsEnabled = Mirror.IsEnabled = false; Draw(); Loaded += (_, _) => Draw(); Dispatcher.InvokeAsync(async () => await Check());
     }
     void Reveal() { Show(); if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); }
-    void Quit() { exit = true; StopAwake(); foreach (var p in sessions.Values.ToArray()) try { p.CloseMainWindow(); } catch { } Close(); Application.Current.Shutdown(); }
+    void Quit() { if (transfer) { Reveal(); Say("Wait for the file copy to finish, or cancel it, before exiting."); return; } exit = true; StopAwake(); StopSound(); foreach (var p in sessions.Values.ToArray()) try { p.CloseMainWindow(); } catch { } Close(); Application.Current.Shutdown(); }
     static ProcessStartInfo StartInfo(string exe, params string[] args)
     {
         var si = new ProcessStartInfo(Path.Combine(bin, exe + ".exe")) { WorkingDirectory = bin, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };
@@ -86,15 +86,13 @@ public partial class PanelWindow : Window
     {
         using var p = Process.Start(StartInfo(exe, args));
         var stdout = p.StandardOutput.ReadToEndAsync(); var stderr = p.StandardError.ReadToEndAsync();
-        using var cts = new CancellationTokenSource(sec > 0 ? TimeSpan.FromSeconds(sec) : Timeout.InfiniteTimeSpan);
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(sec));
         try { await p.WaitForExitAsync(cts.Token); } catch (OperationCanceledException) { try { p.Kill(); } catch { } throw new Exception("USB timed out. Check the cable and unlock your Android."); }
         string a = await stdout, b = await stderr;
         if (p.ExitCode != 0) throw new Exception((b + "\n" + a).Trim().Split('\n').LastOrDefault() ?? "USB command failed.");
         return a;
     }
     static Task<string> Adb(params string[] args) => Run(600, "adb", new[] { "-s", Device }.Concat(args).ToArray());
-    // File copies have no time limit. adb reports an error itself if the phone disconnects.
-    static Task<string> Copy(params string[] args) => Run(0, "adb", new[] { "-s", Device }.Concat(args).ToArray());
     async Task Check()
     {
         if (settingUp) { await Scan(); return; }
@@ -128,7 +126,7 @@ public partial class PanelWindow : Window
             else if (apps.Count == 0 && DateTime.UtcNow >= appsRetry) await RefreshData();
         }
         catch (Exception e) { Say(e.Message); }
-        finally { busy = false; SyncAwake(); }
+        finally { busy = false; SyncAwake(); SyncSound(); }
     }
     // scrcpy pads names to 30 characters. Longer names put the package on the next, indented line.
     static Dictionary<string, string> ParseApps(string data)
@@ -167,7 +165,7 @@ public partial class PanelWindow : Window
             p = Process.Start(StartInfo("scrcpy", args.ToArray())); sessions[k] = p; Draw(); Say("Opening " + name + "…");
             var stdout = p.StandardOutput.ReadToEndAsync(); var stderr = p.StandardError.ReadToEndAsync();
             await p.WaitForExitAsync(); string log = await stderr + "\n" + await stdout;
-            if (sessions.GetValueOrDefault(k) == p) sessions.Remove(k); SyncAwake(); Draw();
+            if (sessions.GetValueOrDefault(k) == p) sessions.Remove(k); SyncAwake(); SyncSound(); Draw();
             if (p.ExitCode == 2 || log.Contains("Device disconnected")) Say("Phone disconnected. " + name + " was closed.");
             else if (p.ExitCode != 0 || log.Contains("ERROR:")) { Say(name + " could not run in its own window. Try Mirror phone."); Note.ToolTip = log.Trim().Split('\n').TakeLast(5).Aggregate((a, b) => a + "\n" + b); }
         }
@@ -195,22 +193,22 @@ public partial class PanelWindow : Window
     async Task Upload(string[] paths)
     {
         if (transfer || !ready || paths == null || settingUp) return;
-        transfer = true; int done = 0;
+        var files = paths.Where(File.Exists).ToArray();
+        if (files.Length == 0) { Say("Choose files to send. Folders are not supported."); return; }
+        BeginTransfer(); int done = 0;
         try
         {
-            foreach (var file in paths.Where(File.Exists))
+            foreach (var file in files)
             {
-                string n = Path.GetFileName(file);
-                string dest = "/sdcard/Download/" + n;
-                string shellName = "'" + dest.Replace("'", "'\\''") + "'";
-                var a = await Adb("shell", "if [ -e " + shellName + " ]; then echo exists; else echo new; fi");
+                string n = Path.GetFileName(file), dest = "/sdcard/Download/" + n;
+                var a = await Adb("shell", "if [ -e " + Quote(dest) + " ]; then echo exists; else echo new; fi");
                 if (a.Trim() != "new") dest = "/sdcard/Download/" + Path.GetFileNameWithoutExtension(n) + "-" + Guid.NewGuid().ToString("N")[..8] + Path.GetExtension(n);
-                Say("Sending " + n + "…");
-                try { await Copy("push", file, dest); }
+                string label = "Sending " + n + (files.Length > 1 ? " (" + (done + 1) + " of " + files.Length + ")" : "");
+                try { await CopyFile(label, new FileInfo(file).Length, () => PhoneSize(dest), "push", file, dest); }
                 catch
                 {
                     // dest did not exist before this push, so anything there is our partial copy.
-                    try { await Run(10, "adb", "-s", Device, "shell", "rm -f '" + dest.Replace("'", "'\\''") + "'"); } catch { }
+                    try { await Run(10, "adb", "-s", Device, "shell", "rm -f " + Quote(dest)); } catch { }
                     throw;
                 }
                 done++;
@@ -218,18 +216,24 @@ public partial class PanelWindow : Window
             if (view == Files) await ReadFiles();
             Say(done + " file(s) sent to Download. Existing files kept.");
         }
+        catch (OperationCanceledException) { Say("Transfer canceled. " + done + " of " + files.Length + " file(s) sent."); }
         catch (Exception e) { Say("Transfer stopped. " + e.Message); }
-        finally { transfer = false; }
+        finally { EndTransfer(); }
     }
     async Task Receive(string f)
     {
         if (!ready || transfer || settingUp) return;
         var dialog = new Microsoft.Win32.SaveFileDialog { Title = "Save from Android", FileName = new string(f.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray()), OverwritePrompt = true };
-        if (dialog.ShowDialog() != true) return;
-        transfer = true; string tmp = dialog.FileName + "." + Guid.NewGuid().ToString("N") + ".part";
-        try { Say("Saving " + f + "…"); await Copy("pull", "/sdcard/Download/" + f, tmp); File.Move(tmp, dialog.FileName, true); Say("Saved " + f); }
+        if (dialog.ShowDialog() != true || transfer || !ready) return;
+        BeginTransfer(); string tmp = dialog.FileName + "." + Guid.NewGuid().ToString("N") + ".part", source = "/sdcard/Download/" + f;
+        try
+        {
+            await CopyFile("Saving " + f, await PhoneSize(source), () => Task.FromResult(File.Exists(tmp) ? new FileInfo(tmp).Length : 0), "pull", source, tmp);
+            File.Move(tmp, dialog.FileName, true); Say("Saved " + f);
+        }
+        catch (OperationCanceledException) { Say("Transfer canceled."); }
         catch (Exception e) { Say(e.Message); }
-        finally { transfer = false; if (File.Exists(tmp)) File.Delete(tmp); }
+        finally { EndTransfer(); try { if (File.Exists(tmp)) File.Delete(tmp); } catch { } }
     }
     void ChangeSize(object s, RoutedEventArgs e)
     {
@@ -244,7 +248,7 @@ public partial class PanelWindow : Window
         using var key = Registry.CurrentUser.OpenSubKey(Startup);
         var auto = new MenuItem { Header = "Start at Windows sign-in", IsCheckable = true, IsChecked = key?.GetValue("JarvisDEX") != null };
         auto.Click += (_, _) => { try { using var reg = Registry.CurrentUser.CreateSubKey(Startup); if (auto.IsChecked) reg.SetValue("JarvisDEX", "\"" + Environment.ProcessPath + "\" --tray"); else reg.DeleteValue("JarvisDEX", false); } catch (Exception ex) { Say(ex.Message); } };
-        menu.Items.Add(auto); AddAwakeOption(menu); Choice(menu, "Choose wallpaper…", () => Wallpaper(null, null)); Choice(menu, "Restore dusk wallpaper", () => ResetWall(null, null)); Choice(menu, "Toggle full screen    F11", () => Full(null, null)); Choice(menu, "Refresh apps and icons", () => Reload(null, null));
+        menu.Items.Add(auto); AddAwakeOption(menu); AddSoundOption(menu); AddUpdateOption(menu); Choice(menu, "Choose wallpaper…", () => Wallpaper(null, null)); Choice(menu, "Restore dusk wallpaper", () => ResetWall(null, null)); Choice(menu, "Toggle full screen    F11", () => Full(null, null)); Choice(menu, "Refresh apps and icons", () => Reload(null, null));
         var help = new MenuItem { Header = "Open quick guide" }; help.Click += (_, _) => Process.Start(new ProcessStartInfo("notepad.exe") { ArgumentList = { Path.Combine(root, "Guide.txt") }, UseShellExecute = false }); menu.Items.Add(help);
         var quit = new MenuItem { Header = "Exit JarvisDEX" }; quit.Click += (_, _) => Quit(); menu.Items.Add(quit);
         menu.PlacementTarget = Options; menu.IsOpen = true;

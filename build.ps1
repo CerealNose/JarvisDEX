@@ -21,7 +21,7 @@ try {
     if ($LASTEXITCODE) { throw 'D8 failed' }
     dotnet publish src/JarvisDEX.csproj -c Release --no-self-contained -o $out --nologo
     if ($LASTEXITCODE) { throw 'dotnet publish failed' }
-    Copy-Item assets/Dusk.jpg, Guide.txt -Destination $out
+    Copy-Item assets/Dusk.jpg, Guide.txt, LICENSE -Destination $out
     $zip = Join-Path $PSScriptRoot 'build\JarvisDEX-win-x64.zip'
     Compress-Archive -LiteralPath $out -DestinationPath $zip -Force
     Get-FileHash $zip -Algorithm SHA256

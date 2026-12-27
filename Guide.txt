@@ -30,16 +30,22 @@ Start > Resolution    Choose 720p, 1080p, 1440p or Portrait for new windows.
 Settings              Quick setup, desktop options, launch at sign-in and Exit.
 X hides the launcher in the tray. Double-click its tray icon to return.
 
+SOUND AND UPDATES
+Settings > Play phone sound on this PC sends all phone sound to the PC while an
+app window is open. It needs Android 11 or later. An Update button appears when
+a new version is on GitHub. Settings > Check for updates turns that off.
+
 FILES
 Drop files on the JarvisDEX desktop or choose Start > Send files. Files go
 to the phone's Download folder. Existing names get a suffix on new copies.
+A bar shows progress. Choose Cancel to stop a copy.
 Start > Downloads lists top-level files. Click a file to save a copy to Windows.
 Avoid dropping APK files on scrcpy windows because that may start installation.
 
 PRIVACY
 Lock Windows with Win + L when leaving. Phone windows can remain visible even
 when the handset is locked. Exit before disconnecting and save your work first.
-Android may move apps back to the phone. Audio stays on the phone and automatic
+Android may move apps back to the phone. Audio stays on the phone by default and automatic
 clipboard sync is off. Use Mirror phone for apps that need the main display.
 Protected content may stay blank. Keep USB debugging limited to trusted PCs.
 
