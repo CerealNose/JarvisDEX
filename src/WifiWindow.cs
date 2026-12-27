@@ -21,12 +21,7 @@ public partial class PanelWindow
     WifiWindow wifi;
     public void OpenWifi(object sender, RoutedEventArgs args)
     {
-        if (settingUp && !installing) EndSetup();
-        if (installing) return;
-        HideStart();
-        if (wifi == null) { wifi = new WifiWindow(); wifi.Closed += (_, _) => wifi = null; wifi.Show(); }
-        if (wifi.WindowState == WindowState.Minimized) wifi.WindowState = WindowState.Normal;
-        wifi.Activate();
+        if (wireless && !settingUp) ShowPanel(); else ChooseWifi();
     }
 }
 public class WifiWindow : Window
@@ -34,6 +29,8 @@ public class WifiWindow : Window
     const int Limit = 16 * 1024 * 1024;
     readonly TextBlock info = new(), guide = new(), counter = new();
     readonly TextBox address = new();
+    readonly CheckBox remember = new() { Content = "Remember phone address on this PC", Foreground = Brushes.White, Margin = new Thickness(0, 12, 0, 0) };
+    readonly string savedAddress = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "JarvisDEX", "wifi-address.txt");
     readonly Button connect = new(), send = new(), save = new(), disconnect = new(), refresh = new();
     readonly Image preview = new(), qr = new();
     readonly StackPanel pairing = new();
@@ -48,14 +45,27 @@ public class WifiWindow : Window
     int frames, generation;
     bool linked, closed;
     static Brush Paint(string hex) => new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
+    public Action StateUpdate;
+    public bool Paired => linked;
+    public bool Pending => pending != null;
+    public void BeginSession() => Reset("Ready to pair");
+    public void PickSend() { if (linked && send.IsEnabled) SendFile(null, null); else info.Text = "Pair your phone before sending files."; }
+    public void PickSave() { if (pending != null) SaveFile(null, null); else info.Text = "Inbox is empty. Choose Send a file on Android."; }
+    public void Snapshot()
+    {
+        if (preview.Source is not BitmapSource image) { info.Text = "Start screen sharing on your phone to save a snapshot."; return; }
+        var d = new Microsoft.Win32.SaveFileDialog { Filter = "PNG image|*.png", FileName = "JarvisDEX-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".png" };
+        if (d.ShowDialog() != true) return;
+        try { var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(image)); using var file = File.Create(d.FileName); png.Save(file); info.Text = "Snapshot saved."; } catch (Exception ex) { info.Text = ex.Message; }
+    }
     public WifiWindow()
     {
         Title = "Wi-Fi Share  |  JarvisDEX"; Width = 680; Height = Math.Min(820, SystemParameters.WorkArea.Height - 16); MinWidth = 560; MinHeight = 490;
         WindowStartupLocation = WindowStartupLocation.CenterScreen; Background = Paint("#121626"); Foreground = Brushes.White;
-        var layout = new DockPanel { Margin = new Thickness(22) };
+        var layout = new DockPanel { Margin = new Thickness(18, 2, 18, 12) };
         Content = layout;
         var head = new StackPanel(); DockPanel.SetDock(head, System.Windows.Controls.Dock.Top); layout.Children.Add(head);
-        head.Children.Add(new TextBlock { Text = "JarvisDEX   /   Wi-Fi Share", FontSize = 23, FontWeight = FontWeights.SemiBold });
+        head.Children.Add(new TextBlock { Text = "Phone link", FontSize = 18, FontWeight = FontWeights.SemiBold });
         info.FontSize = 15; info.Foreground = Paint("#96F4D3"); info.TextWrapping = TextWrapping.Wrap; info.Margin = new Thickness(0, 6, 0, 12); head.Children.Add(info);
         var bottom = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) }; DockPanel.SetDock(bottom, System.Windows.Controls.Dock.Bottom); layout.Children.Add(bottom);
         void ButtonStyle(Button b, string label, Panel panel, RoutedEventHandler act)
@@ -68,15 +78,18 @@ public class WifiWindow : Window
         var scroll = new ScrollViewer { Content = pairing, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; content.Children.Add(scroll);
         guide.Text = "1   On the same network, open JarvisDEX on Android and scan this code.\n2   Enter the phone’s Wi-Fi address below, then click Connect.";
         guide.TextWrapping = TextWrapping.Wrap; guide.FontSize = 15; guide.LineHeight = 24; pairing.Children.Add(guide);
-        qr.Width = qr.Height = Math.Max(215, Math.Min(365, Height - 395)); qr.Margin = new Thickness(0, 14, 0, 16); RenderOptions.SetBitmapScalingMode(qr, BitmapScalingMode.NearestNeighbor); pairing.Children.Add(qr);
+        qr.Width = qr.Height = Math.Max(190, Math.Min(275, SystemParameters.WorkArea.Height - 540)); qr.Margin = new Thickness(0, 14, 0, 16); RenderOptions.SetBitmapScalingMode(qr, BitmapScalingMode.NearestNeighbor); pairing.Children.Add(qr);
         pairing.Children.Add(new TextBlock { Text = "Phone IPv4 address", FontSize = 14, Foreground = Paint("#D9DEFA") });
         var row = new WrapPanel(); pairing.Children.Add(row);
-        address.FontSize = 17; address.Padding = new Thickness(9, 6, 9, 6); address.Width = 210; address.Margin = new Thickness(0, 4, 10, 0);
+        address.MaxLength = 15; address.FontSize = 17; address.Padding = new Thickness(9, 6, 9, 6); address.Width = 210; address.Margin = new Thickness(0, 4, 10, 0);
         address.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter && connect.IsEnabled) Connect(null, null); };
         row.Children.Add(address); ButtonStyle(connect, "Connect", row, Connect); ButtonStyle(refresh, "New QR code", row, (_, _) => Reset("Scan the new code"));
+        pairing.Children.Add(remember);
+        if (File.Exists(savedAddress)) try { address.Text = File.ReadAllText(savedAddress); remember.IsChecked = true; } catch (IOException) { }
+        remember.Unchecked += (_, _) => { try { File.Delete(savedAddress); } catch (IOException) { } };
         pairing.Children.Add(new TextBlock { Text = "Use a trusted network. The code expires after two minutes. Your phone controls what is shared. Screen sharing is view-only, with no sound.", TextWrapping = TextWrapping.Wrap, Foreground = Paint("#BFC4DE"), FontSize = 14, LineHeight = 21, Margin = new Thickness(0, 16, 0, 0) });
         Closed += (_, _) => { closed = true; generation++; client?.Dispose(); cert?.Dispose(); };
-        Loaded += (_, _) => Reset("Ready to pair");
+
     }
     static string Url64(byte[] b) => Convert.ToBase64String(b).Replace('+', '-').Replace('/', '_').TrimEnd('=');
     static BitmapImage Bitmap(byte[] b)
@@ -97,7 +110,7 @@ public class WifiWindow : Window
         using var gen = new QRCodeGenerator();
         using var code = gen.CreateQrCode("JD2:" + Url64(SHA256.HashData(cert.RawData)) + ":" + Url64(secret), QRCodeGenerator.ECCLevel.M);
         using var png = new PngByteQRCode(code); qr.Source = Bitmap(png.GetGraphic(9));
-        until = DateTime.UtcNow.AddMinutes(2); Expire(generation);
+        until = DateTime.UtcNow.AddMinutes(2); Expire(generation); StateUpdate?.Invoke();
     }
     async void Expire(int id) { await Task.Delay(120000); if (id == generation && !linked && !closed) Reset("Code expired. Please scan this new one."); }
     static bool Local(IPAddress ip)
@@ -123,7 +136,8 @@ public class WifiWindow : Window
             if (id != generation || !CryptographicOperations.FixedTimeEquals(proof, secret)) throw new IOException();
             await s.WriteAsync(new byte[] { 1 }, limit.Token);
             if (closed || id != generation) return;
-            stream = s; linked = true; qr.Source = null; pairing.Visibility = Visibility.Collapsed;
+            if (remember.IsChecked == true) try { File.WriteAllText(savedAddress, ip.ToString()); } catch (IOException) { }
+            stream = s; linked = true; StateUpdate?.Invoke(); qr.Source = null; pairing.Visibility = Visibility.Collapsed;
             send.Visibility = disconnect.Visibility = Visibility.Visible;
             info.Text = "Paired over Wi-Fi. Tap Share screen on Android or send a file.";
             counter.Text = "Connected"; Heartbeat(id); sample = RandomNumberGenerator.GetBytes(65536); await Write(5, sample); await Receive(s, id);
@@ -177,7 +191,7 @@ public class WifiWindow : Window
                     int n = BinaryPrimitives.ReadUInt16BigEndian(b); if (n > 510 || n + 2 > size || n == 0) throw new IOException();
                     var title = Encoding.UTF8.GetString(b, 2, n);
                     pendingName = new string(title.Select(c => Path.GetInvalidFileNameChars().Contains(c) || char.IsControl(c) ? '_' : c).ToArray());
-                    pending = b[(2 + n)..]; save.Visibility = Visibility.Visible; info.Text = "File received  •  " + pendingName; break;
+                    pending = b[(2 + n)..]; StateUpdate?.Invoke(); save.Visibility = Visibility.Visible; info.Text = "File received  •  " + pendingName; break;
                 case 3: info.Text = Encoding.UTF8.GetString(b); break;
                 case 4: preview.Source = null; frames = 0; counter.Text = "Connected"; info.Text = "Screen sharing stopped."; break;
                 default: throw new IOException();
@@ -206,6 +220,6 @@ public class WifiWindow : Window
     {
         if (pending == null) return; var d = new Microsoft.Win32.SaveFileDialog { Title = "Save from phone", FileName = pendingName, OverwritePrompt = true };
         if (d.ShowDialog() != true) return;
-        try { await File.WriteAllBytesAsync(d.FileName, pending); pending = null; save.Visibility = Visibility.Collapsed; info.Text = "File saved."; } catch (Exception ex) { info.Text = ex.Message; }
+        try { await File.WriteAllBytesAsync(d.FileName, pending); pending = null; StateUpdate?.Invoke(); save.Visibility = Visibility.Collapsed; info.Text = "File saved."; } catch (Exception ex) { info.Text = ex.Message; }
     }
 }

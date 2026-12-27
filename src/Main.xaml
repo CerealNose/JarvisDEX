@@ -18,6 +18,14 @@
 </StackPanel>
 <ScrollViewer x:Name="DesktopScroll" Margin="15,16,0,8" HorizontalAlignment="Left" Width="336" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PreviewMouseDown="DesktopClick">
 <WrapPanel x:Name="Shortcuts" ItemWidth="104" ItemHeight="104" VerticalAlignment="Top"/></ScrollViewer>
+<Border x:Name="FrameBox" Visibility="Collapsed" CornerRadius="16" Background="#FC15192A" BorderThickness="1" BorderBrush="#58628B" VerticalAlignment="Center">
+<DockPanel><Grid DockPanel.Dock="Top" Margin="12,4,6,0" Height="34">
+<Thumb DragDelta="MovePanel" Cursor="SizeAll" Margin="0,0,128,0"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"><TextBlock Text="Wi-Fi Share" Foreground="#BDD0EB" FontWeight="SemiBold" VerticalAlignment="Center"/></Border></ControlTemplate></Thumb.Template></Thumb>
+<StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+<Button FontFamily="Segoe MDL2 Assets" Content="&#xE921;" Width="40" Click="HidePanel" ToolTip="Minimize"/>
+<Button FontFamily="Segoe MDL2 Assets" Content="&#xE922;" Width="40" Click="ExpandPanel" ToolTip="Maximize or restore"/>
+<Button FontFamily="Segoe MDL2 Assets" Content="&#xE8BB;" Width="40" Click="EndPanel" ToolTip="End Wi-Fi session"/>
+</StackPanel></Grid><ContentControl Name="WifiBody" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Foreground="White"/></DockPanel></Border>
 <Border x:Name="Toast" Visibility="Collapsed" CornerRadius="10" Background="#F21B2037" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" Padding="18,10"><TextBlock Name="Note" FontSize="14" MaxWidth="610" TextWrapping="Wrap"/></Border>
 <Border x:Name="Launcher" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="642" Margin="12,10,0,10" CornerRadius="18" Background="#FB171B2D" BorderBrush="#48C7C9F0" BorderThickness="1">
 <Grid Margin="18,17,18,12">
@@ -26,7 +34,7 @@
 <Grid Grid.Row="1" Margin="0,10"><StackPanel Orientation="Horizontal"><Button x:Name="All" Click="Tab" Content="All apps"/><Button x:Name="Pins" Click="Tab" Content="Desktop" Margin="5,0"/><Button x:Name="Files" Click="Tab" Content="Downloads"/></StackPanel><TextBlock x:Name="Count" Foreground="#B9C2DF" HorizontalAlignment="Right" Margin="0,0,12,0" VerticalAlignment="Center"/></Grid>
 <ScrollViewer x:Name="Scroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><WrapPanel x:Name="Cards"/></ScrollViewer>
 <Border Grid.Row="3" BorderThickness="0,1,0,0" BorderBrush="#30374F" Margin="0,10,0,0" Padding="0,10,0,0">
-<StackPanel Orientation="Horizontal"><Button Name="Send" Content="Send files" Click="SelectFiles"/><Button Content="Wallpaper" Click="Wallpaper"/><Button Content="Refresh" Click="Reload"/><Button Name="Quality" ToolTip="Resolution for new app windows" Click="ChangeSize"/><Button Content="Settings" Click="Prefs"/><Button Style="{StaticResource Glyph}" Content="&#xE740;" ToolTip="Full screen (F11)" Click="Full"/></StackPanel></Border>
+<StackPanel Orientation="Horizontal"><Button Name="Send" Content="Send files" Click="SelectFiles"/><Button Content="Wallpaper" Click="Wallpaper"/><Button Name="UsbRefresh" Content="Refresh" Click="Reload"/><Button Name="Quality" ToolTip="Resolution for new app windows" Click="ChangeSize"/><Button Content="Settings" Click="Prefs"/><Button Style="{StaticResource Glyph}" Content="&#xE740;" ToolTip="Full screen (F11)" Click="Full"/></StackPanel></Border>
 </Grid></Border>
 <Border Grid.Row="1" BorderBrush="#30FFFFFF" BorderThickness="0,1,0,0" Background="#F4101324">
 <Grid Margin="10,0">
@@ -42,7 +50,7 @@
 <ScrollViewer x:Name="TaskScroll" Grid.Column="1" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Hidden" VerticalAlignment="Center"><StackPanel x:Name="Tasks" Orientation="Horizontal"/></ScrollViewer>
 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
 <Border Width="1" Height="26" Background="#35FFFFFF" Margin="6,0"/>
-<Button Style="{StaticResource Glyph}" Content="&#xE8B7;" Click="OpenFiles" ToolTip="Downloads"/>
+<Button Name="Folder" Style="{StaticResource Glyph}" Content="&#xE8B7;" Click="OpenFiles" ToolTip="Downloads"/>
 <Button Name="Wifi" Style="{StaticResource Glyph}" ToolTip="Wi-Fi Share" Content="&#xE701;" Click="OpenWifi"/><Button Name="Mirror" Style="{StaticResource Glyph}" Content="&#xE8EA;" Click="ShowMirror" ToolTip="Mirror phone"/>
 <Button Name="Options" Style="{StaticResource Glyph}" Content="&#xE713;" Click="Prefs" ToolTip="JarvisDEX settings"/>
 <StackPanel VerticalAlignment="Center" Margin="10,0,12,0"><TextBlock Name="Model" Text="Android" MaxWidth="120" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" FontSize="12"/><TextBlock Name="Status" Text="Checking USB" Foreground="#94F0CF" FontSize="11"/></StackPanel>

@@ -24,11 +24,16 @@ public partial class PanelWindow
     void InitializeSetup()
     {
         if (File.Exists(phoneFile)) Device = File.ReadAllText(phoneFile).Trim();
-        if (!HasRuntime() || Device == "") { Show(); BeginSetup(); }
+        if (!HasRuntime() || Device == "" || !File.Exists(modePath) || File.ReadAllText(modePath).Trim() == "wifi")
+        {
+            wireless = true; ConfigureMode(); Loaded += (_, _) => { if (wireless) ShowPanel(); };
+        }
     }
     void BeginSetup()
     {
         if (transfer || sessions.Count > 0 || refreshing) { Say("Finish transfers and close phone windows before setup."); return; }
+        if (wifi?.Paired == true || wifi?.Pending == true) { Say("End the Wi-Fi session before USB setup."); return; }
+        EndPanel(null, null);
         HideStart(); settingUp = true; Guide.Visibility = Visibility.Visible; page = 0; Page();
     }
     void Page()
@@ -117,13 +122,13 @@ public partial class PanelWindow
         if (PhonePicker.SelectedItem is not ComboBoxItem phone) return;
         try
         {
-            File.WriteAllText(phoneFile, (string)phone.Tag); Device = (string)phone.Tag; ready = false; epoch++; apps.Clear(); downloads.Clear(); icons.Clear(); Query.Clear(); Draw();
+            wireless = false; File.WriteAllText(modePath, "usb"); ConfigureMode(); SizePanel(); File.WriteAllText(phoneFile, (string)phone.Tag); Device = (string)phone.Tag; ready = false; epoch++; apps.Clear(); downloads.Clear(); icons.Clear(); Query.Clear(); Draw();
             EndSetup(); await Check();
         }
         catch (Exception ex) { SetupStatus.Text = ex.Message; }
     }
     void EndSetup() { settingUp = false; Guide.Visibility = Visibility.Collapsed; KeyboardFocus(); }
     void KeyboardFocus() { System.Windows.Input.Keyboard.ClearFocus(); }
-    void Later(object sender, RoutedEventArgs e) { if (!installing) EndSetup(); }
+    void Later(object sender, RoutedEventArgs e) { if (!installing) { EndSetup(); if (wireless) ShowPanel(); } }
     void BackPage(object sender, RoutedEventArgs e) { if (page > 0) { page--; Page(); } }
 }

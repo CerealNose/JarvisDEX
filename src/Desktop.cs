@@ -47,7 +47,7 @@ public partial class PanelWindow
     void SizePanel()
     {
         Launcher.Height = Math.Min(590, Math.Max(380, ActualHeight - 123));
-        DesktopScroll.Width = ActualWidth >= 1300 ? 442 : 336;
+        DesktopScroll.Width = wireless ? 225 : ActualWidth >= 1300 ? 442 : 336; ArrangePanel();
     }
     void InitDesktop()
     {
@@ -64,7 +64,7 @@ public partial class PanelWindow
     void DesktopClick(object sender, MouseButtonEventArgs e) { if (Launcher.IsVisible) { HideStart(); e.Handled = true; } }
     void ToggleStart(object sender, RoutedEventArgs e) { if (Launcher.IsVisible) HideStart(); else Open(All); }
     void Find(object sender, RoutedEventArgs e) => Open(All);
-    void OpenFiles(object sender, RoutedEventArgs e) => Open(Files);
+    void OpenFiles(object sender, RoutedEventArgs e) { if (wireless) { ShowPanel(); wifi.PickSave(); } else Open(Files); }
     void Open(Button page)
     {
         Launcher.Visibility = Visibility.Visible; Start.Background = ColorOf("#36415E"); Tab(page, null); Query.Focus(); Query.SelectAll();
@@ -155,11 +155,11 @@ public partial class PanelWindow
     void CloseApp(string k) { if (sessions.TryGetValue(k, out var p)) try { p.CloseMainWindow(); } catch { } }
     void MinimizeApps(object sender, RoutedEventArgs e)
     {
-        HideStart(); foreach (var p in sessions.Values) try { p.Refresh(); if (p.MainWindowHandle != IntPtr.Zero) ShowWindow(p.MainWindowHandle, 6); } catch { }
+        HideStart(); if (wireless) FrameBox.Visibility = Visibility.Collapsed; foreach (var p in sessions.Values) try { p.Refresh(); if (p.MainWindowHandle != IntPtr.Zero) ShowWindow(p.MainWindowHandle, 6); } catch { }
     }
     void Draw()
     {
-        Shortcuts.Children.Clear(); Tasks.Children.Clear();
+        Shortcuts.Children.Clear(); Tasks.Children.Clear(); if (wireless) { DesktopScroll.Width = 225; Tools(Shortcuts, 0); Tools(Tasks, 2); MenuDraw(); return; }
         if (!ready || apps.Count == 0)
         {
             Shortcuts.Children.Add(new TextBlock { Text = ready ? "Loading apps…" : "Connect your phone via USB", TextWrapping = TextWrapping.Wrap, FontSize = 15, Margin = new Thickness(8) });
@@ -188,6 +188,7 @@ public partial class PanelWindow
         Hint.Text = view == Files ? "Search downloads" : "Search apps"; Hint.Visibility = Query.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden;
         Cards.Children.Clear(); if (!Launcher.IsVisible) return; Scroll.ScrollToTop();
         string q = Query.Text.Trim(); bool match(string s) => s.Contains(q, StringComparison.OrdinalIgnoreCase);
+        if (wireless) { Hint.Text = "Search Wi-Fi tools"; Tools(Cards, 1, q); Count.Text = Cards.Children.Count + (Cards.Children.Count == 1 ? " tool" : " tools"); LayoutCards(); return; }
         if (ready && view == Files)
         {
             foreach (var f in downloads.Where(match))

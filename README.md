@@ -5,7 +5,7 @@
 [![Android APK](https://img.shields.io/badge/Android-Download_APK-11734c?style=for-the-badge&logo=android)](https://github.com/CerealNose/JarvisDEX/releases/latest/download/JarvisDEX.apk)
 [![GitHub release asset downloads](https://img.shields.io/github/downloads/CerealNose/JarvisDEX/total?logo=github&label=Release%20downloads&style=flat-square)](https://github.com/CerealNose/JarvisDEX/releases)
 
-**Use your Android phone from Windows.** Open independent app windows over USB or pair over Wi-Fi to view your screen and exchange files without Developer options.
+**Use your Android phone from Windows.** Pair over Wi-Fi to view your screen and exchange files without Developer options. USB Desktop is optional for independent app windows.
 
 | | Wi-Fi Share | USB Desktop |
 | --- | --- | --- |
@@ -20,11 +20,15 @@
 
 ## Wi-Fi Share
 
-Install both downloads above. On Windows, choose **Wi-Fi Share** in setup or click the Wi-Fi taskbar icon. Scan the QR code with the companion, type the phone address into the PC and click **Connect**. To share a screen, approve the Android prompt. You can send files without sharing your screen.
+Install both downloads above. Windows opens the Wi-Fi desktop by default. You do not need to install scrcpy or ADB. Select **Pair phone** if the viewer is minimized. Scan the QR code with the companion, type the phone address into the PC and click **Connect**. To share a screen, approve the Android prompt. You can send files without sharing your screen.
+
+Move, minimize or maximize the viewer within the desktop. **Send file**, **Inbox** and **Snapshot** are on the desktop and taskbar. **Snapshot** saves the currently shared frame to a PNG you choose. The Wi-Fi desktop shows sharing tools, not a launcher for Android apps. Control apps on the phone.
 
 The PC can be on Ethernet. Both devices need to be on the same trusted network. No USB connection or inbound Windows firewall rule is required. [Pairing, privacy, limits and APK build instructions](docs/WiFi.md).
 
 ## USB Desktop
+
+For advanced users only. Close the Wi-Fi session and choose **Settings → USB Desktop setup**. To switch back, close Android app windows and select **Settings → Wi-Fi Share**. Connection mode is remembered locally.
 
 ![JarvisDEX desktop with labelled Android shortcuts and a taskbar](docs/desktop.png)
 
@@ -39,7 +43,7 @@ The PC can be on Ethernet. Both devices need to be on the same trusted network. 
 
 1. **Prepare the PC.** Extract the entire release ZIP into a writable folder and run `JarvisDEX.exe`. The executable is unsigned. Verify the release ZIP with the SHA-256 on the release page before opening it. The setup wizard offers to download the official Windows x64 scrcpy archive. It verifies a pinned SHA-256 before extracting the runtime beside JarvisDEX.
 2. **Connect the phone.** Enable [Developer options and USB debugging](https://developer.android.com/studio/debug/dev-options). Usually this means tapping **Build number** seven times under **About phone**. Xiaomi devices can use the OS version instead. Unlock the phone, connect the cable and approve the debugging prompt only for a trusted computer.
-3. **Choose the device.** Select your phone in the wizard and choose **Use this phone**, then **Open desktop**. If multiple phones are connected, check the last four characters of the serial number. The selection stays local. Run the wizard again from **Settings â†’ Quick setup / choose phone**.
+3. **Choose the device.** Select your phone in the wizard and choose **Use this phone**, then **Open desktop**. If multiple phones are connected, check the last four characters of the serial number. The selection stays local. Run the wizard again from **Settings → USB Desktop setup**.
 
 ![Interactive setup with the scrcpy download option](docs/setup.png)
 
@@ -57,9 +61,9 @@ For an offline installation, extract the contents of the official scrcpy 5.2 Win
 | Change resolution | Open Start and select 720p, 1080p, 1440p or Portrait. Reopen the app for the change to take effect. |
 | Use full screen | **F11** toggles the desktop. **Left Alt + F** toggles a scrcpy app window. Right-click inside an Android window for Back. |
 | Mirror the main screen | Click the phone icon on the taskbar. Use this when an app cannot run on a secondary display. |
-| Send files | Drop files on the desktop or use **Start â†’ Send files**. Copies go to the phoneâ€™s Download folder. Duplicate names get a suffix. |
+| Send files | Drop files on the desktop or use **Start → Send files**. Copies go to the phone’s Download folder. Duplicate names get a suffix. |
 | Save files on Windows | Open **Downloads**, then click a file and choose a destination. This view covers top-level files in Download only. |
-| Auto-open on connection | Enable **Settings â†’ Start at Windows sign-in**. The X hides the launcher in the tray. Double-click the tray icon to return, or choose Exit to stop monitoring. |
+| Auto-open on connection | Enable **Settings → Start at Windows sign-in**. The X hides the launcher in the tray. Double-click the tray icon to return, or choose Exit to stop monitoring. |
 
 Use Windows Snap to arrange the separate app windows. Start at 720p with one app on lower-powered phones. Some apps move their existing task between displays. Save your work before unplugging, since Android may close or move a task when a display goes away.
 
@@ -82,7 +86,7 @@ ADB gives an authorized computer broad access to the phone. Do not use shared co
 | --- | --- |
 | No phone in the wizard | Use another USB port or data cable. Check the device manufacturer's [Windows USB driver](https://developer.android.com/studio/run/oem-usb). |
 | Waiting for approval | Unlock the device and check its debugging prompt. Verify that the PC is yours before accepting. |
-| App list or icons are missing | Unlock once, then use **Settings â†’ Refresh apps and icons**. Generic symbols are used when Android does not expose icons. |
+| App list or icons are missing | Unlock once, then use **Settings → Refresh apps and icons**. Generic symbols are used when Android does not expose icons. |
 | App opens on the handset or a window is blank | Try phone mirroring. For encoder errors, close other windows and lower the resolution. |
 | Desktop opens but input fails | Check the device's USB input restrictions. Some Xiaomi models have a separate security setting for simulated input. |
 | Wizard cannot download scrcpy | Verify access to GitHub, use a writable folder, or follow the offline setup above. Never ignore a checksum mismatch. |
