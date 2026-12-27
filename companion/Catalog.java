@@ -23,6 +23,13 @@ final class Catalog {
     void start(){
         if(active||loading||!link.connected)return;
         loading=true;
+        try{
+            link.context.startForegroundService(new Intent(link.context,Session.class));
+        }catch(RuntimeException unavailable){
+            loading=false;
+            update("Open JarvisDEX and allow the active Wi-Fi session to continue.");
+            return;
+        }
         update("Reading launcher icons…");
         new Thread(()->{
             try{
@@ -72,6 +79,7 @@ final class Catalog {
     }
     void stop(){
         active=false;allowed.clear();
+        link.context.stopService(new Intent(link.context,Session.class));
         new Thread(()->{try{link.send(11,new byte[0]);}catch(IOException ignored){}}).start();
         update("Desktop sharing stopped");
     }

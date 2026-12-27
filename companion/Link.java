@@ -103,6 +103,7 @@ final class Link {
   connected=false;
   synchronized(Link.class){
    if(live!=this)return;live=null;
+   context.stopService(new Intent(context,Session.class));
    context.stopService(new Intent(context,Projection.class));show(reason);
   }
  }

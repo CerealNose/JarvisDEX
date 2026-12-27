@@ -12,3 +12,5 @@ Install the matching **2.2 builds on both devices**. Android 10 or later and the
 The app queries launchable activities in the current profile rather than requesting full package visibility. Only visible apps are available. A package with multiple launchers appears once. Android or the manufacturer can hide or restrict apps. The Windows app decodes the transmitted PNGs into memory and does not write an icon cache. If you change your pinned shortcuts, Windows saves their package IDs to the local JarvisDEX preferences in wifi-pins.txt.
 
 Wi-Fi mode is a launcher with optional view-only sharing. It does not run Android apps in independent PC windows. The USB feature set is separate.
+
+Android 2.2.1 uses a connected-device foreground service while icons are shared. It declares the Android network-state permission required for this type of session. It does not change your network settings. Stop icon sharing or disconnect to end the service.

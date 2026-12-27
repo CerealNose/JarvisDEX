@@ -55,7 +55,7 @@ public class Home extends Activity {
    Link l=Link.live;if(l==null||!l.connected)return;
    if(l.catalog.enabled()){l.catalog.stop();return;}
    new AlertDialog.Builder(this).setTitle("Share your apps with this PC?")
-    .setMessage("JarvisDEX will send launcher names, package IDs and icons to the paired PC for this session. PC shortcuts can open these apps on your phone while JarvisDEX is in front. Screen sharing is separate.")
+    .setMessage("JarvisDEX will send launcher names, package IDs and icons to the paired PC for this session. PC shortcuts can open these apps on your phone while JarvisDEX is in front. An active Wi-Fi service keeps the connection open until you stop sharing or disconnect. Screen sharing is separate.")
     .setNegativeButton("Cancel",null).setPositiveButton("Share apps",(dialog,which)->{if(l==Link.live)l.catalog.start();}).show();
   });
   share=button("Share screen",lilac,v->{
