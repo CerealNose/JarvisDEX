@@ -18,6 +18,7 @@
 </StackPanel>
 <ScrollViewer x:Name="DesktopScroll" Margin="15,16,0,8" HorizontalAlignment="Left" Width="336" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PreviewMouseDown="DesktopClick">
 <WrapPanel x:Name="Shortcuts" ItemWidth="104" ItemHeight="104" VerticalAlignment="Top"/></ScrollViewer>
+<Canvas x:Name="WindowsLayer" ClipToBounds="True" SizeChanged="FitAll"/>
 <Border x:Name="FrameBox" Visibility="Collapsed" CornerRadius="16" Background="#FC15192A" BorderThickness="1" BorderBrush="#58628B" VerticalAlignment="Center">
 <DockPanel><Grid DockPanel.Dock="Top" Margin="12,4,6,0" Height="34">
 <Thumb DragDelta="MovePanel" Cursor="SizeAll" Margin="0,0,128,0"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"><TextBlock Text="Wi-Fi Share" Foreground="#BDD0EB" FontWeight="SemiBold" VerticalAlignment="Center"/></Border></ControlTemplate></Thumb.Template></Thumb>

@@ -37,7 +37,7 @@ public partial class PanelWindow
         {
             wifi = new WifiWindow();
             wifi.CatalogChanged=SetPhoneApps;
-            wifi.Feedback=message=>{if(message=="Opened on phone"&&wifi?.ShowingScreen==true)ShowPanel();else Say(message);};
+            wifi.Feedback=LaunchResult; wifi.StreamChanged=RenderStream;
             wifi.StateUpdate = () => { if (wireless) { ConfigureMode(); Draw(); } };
             var inner = wifi.Content; wifi.Content = null; WifiBody.Content = inner;
             wifi.BeginSession();
@@ -59,7 +59,7 @@ public partial class PanelWindow
     void EndPanel(object sender, RoutedEventArgs args)
     {
         if (wifi?.Pending == true && MessageBox.Show(this, "Discard the unsaved incoming file?", "Close Wi-Fi Share", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
-        if(wifi!=null){wifi.CatalogChanged=null;wifi.Feedback=null;wifi.StateUpdate=null;wifi.Close();} wifi = null; SetPhoneApps(null,null); WifiBody.Content = null; FrameBox.Visibility = Visibility.Collapsed;
+        if(wifi!=null){wifi.CatalogChanged=null;wifi.Feedback=null;wifi.StreamChanged=null;wifi.StateUpdate=null;wifi.Close();} wifi = null; SetPhoneApps(null,null); WifiBody.Content = null; FrameBox.Visibility = Visibility.Collapsed;
         if (wireless) { ConfigureMode(); Draw(); }
     }
     void MovePanel(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)

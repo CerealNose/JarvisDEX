@@ -126,6 +126,7 @@ public partial class PanelWindow
         var m = new ContextMenu(); bool pinned = pins.Contains(k);
         Choice(m, pinned ? "Remove from desktop" : "Add to desktop", () => { if (!pins.Remove(k)) pins.Add(k); SavePins(); });
         if (pinned) Choice(m, "Move to first position", () => { pins.Remove(k); pins.Insert(0, k); SavePins(); });
+        if (panes.ContainsKey(k)) Choice(m,"Close view",()=>ClosePane(k));
         if (sessions.ContainsKey(k)) Choice(m, "Close window", () => CloseApp(k));
         tile.ContextMenu = m;
     }
@@ -155,7 +156,7 @@ public partial class PanelWindow
     void CloseApp(string k) { if (sessions.TryGetValue(k, out var p)) try { p.CloseMainWindow(); } catch { } }
     void MinimizeApps(object sender, RoutedEventArgs e)
     {
-        HideStart(); if (wireless) FrameBox.Visibility = Visibility.Collapsed; foreach (var p in sessions.Values) try { p.Refresh(); if (p.MainWindowHandle != IntPtr.Zero) ShowWindow(p.MainWindowHandle, 6); } catch { }
+        HideStart(); if (wireless) {FrameBox.Visibility = Visibility.Collapsed;foreach(var pane in panes.Values)pane.Box.Visibility=Visibility.Collapsed;} foreach (var p in sessions.Values) try { p.Refresh(); if (p.MainWindowHandle != IntPtr.Zero) ShowWindow(p.MainWindowHandle, 6); } catch { }
     }
     void Draw()
     {
@@ -169,7 +170,7 @@ public partial class PanelWindow
         {
             foreach (var k in pins.Where(apps.ContainsKey)) Shortcuts.Children.Add(Shortcut(k, true));
             if (Shortcuts.Children.Count == 0) Shortcuts.Children.Add(new TextBlock { Text = "Right-click an app in Start to add it here.", TextWrapping = TextWrapping.Wrap });
-            var running = sessions.Keys.ToList();
+            var running = PhoneApps ? panes.Keys.ToList() : sessions.Keys.ToList();
             var dock = pins.Where(apps.ContainsKey).Take(5).Concat(running).Distinct();
             foreach (var k in dock)
             {

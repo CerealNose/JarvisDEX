@@ -69,7 +69,7 @@ public partial class PanelWindow
     void SetPhoneApps(Dictionary<string,string> names,Dictionary<string,BitmapImage> pictures)
     {
         if(!wireless)return;
-        apps=names??new();icons=pictures??new();
+        ResetPanes();apps=names??new();icons=pictures??new();
         if(PhoneApps){
             usbPins??=pins;
             string[] layout={"com.android.chrome","com.google.android.apps.nbu.files","com.google.android.apps.photos",
@@ -85,11 +85,16 @@ public partial class PanelWindow
         }
         HideStart();Query.Clear();view=All;ConfigureMode();Draw();
     }
-    async Task OpenPhoneApp(string id)
+    async Task OpenPhoneApp(string id,bool retry=false)
     {
         if(!PhoneApps||!apps.ContainsKey(id))return;
+        if(!retry && panes.ContainsKey(id)){
+            FocusPane(id);if(livePane==id)return;
+        }
+        if(pendingLaunch!=null){Say("Waiting for your phone…");return;}
+        pendingLaunch=id;
         try{await wifi.RequestApp(id);}
-        catch(IOException){Say("Connection lost. Pair your phone again.");}
-        catch(ObjectDisposedException){Say("Phone disconnected.");}
+        catch(IOException){pendingLaunch=null;Say("Connection lost. Pair your phone again.");}
+        catch(ObjectDisposedException){pendingLaunch=null;Say("Phone disconnected.");}
     }
 }

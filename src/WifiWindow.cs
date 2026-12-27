@@ -99,7 +99,7 @@ public partial class WifiWindow : Window
     void Reset(string status)
     {
         generation++; client?.Dispose(); stream = null; cert?.Dispose(); linked = false; ClearCatalog();
-        pairing.Visibility = Visibility.Visible; preview.Source = null; info.Text = status; frames = 0; counter.Text = "";
+        pairing.Visibility = Visibility.Visible; preview.Source = null; StreamChanged?.Invoke(null); info.Text = status; frames = 0; counter.Text = "";
         send.Visibility = disconnect.Visibility = Visibility.Collapsed; save.Visibility = pending == null ? Visibility.Collapsed : Visibility.Visible;
         refresh.IsEnabled = connect.IsEnabled = true;
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
@@ -192,7 +192,7 @@ public partial class WifiWindow : Window
                 case 5: if (!b.SequenceEqual(sample)) throw new IOException("Transfer check failed."); info.Text = "Paired  •  Transfer check passed. Tap Share app icons on your phone for the desktop."; System.Diagnostics.Trace.WriteLine("Transfer OK"); Diagnostic("Transfer check passed"); break;
                 case 1:
                     var frame = await Task.Run(() => Bitmap(b)); if (id != generation) return;
-                    preview.Source = frame; frames++; if (frames == 1) info.Text = "Live screen  •  View only";
+                    preview.Source = frame; StreamChanged?.Invoke(frame); frames++; if (frames == 1) info.Text = "Live screen  •  View only";
                     if (frames % 10 == 1) counter.Text = frames + " frames"; if (frames == 1 || frames == 20) Diagnostic("Screen stream received " + frames + " frames"); break;
                 case 2:
                     if (pending != null) { await Write(3, Encoding.UTF8.GetBytes("Save the previous file on Windows first.")); break; }
@@ -202,7 +202,7 @@ public partial class WifiWindow : Window
                     pendingName = new string(title.Select(c => Path.GetInvalidFileNameChars().Contains(c) || char.IsControl(c) ? '_' : c).ToArray());
                     pending = b[(2 + n)..]; StateUpdate?.Invoke(); save.Visibility = Visibility.Visible; info.Text = "File received  •  " + pendingName; break;
                 case 3: info.Text = Encoding.UTF8.GetString(b); break;
-                case 4: preview.Source = null; frames = 0; counter.Text = "Connected"; info.Text = "Screen sharing stopped."; break;
+                case 4: preview.Source = null; StreamChanged?.Invoke(null); frames = 0; counter.Text = "Connected"; info.Text = "Screen sharing stopped."; break;
                 default: throw new IOException();
             }
         }
