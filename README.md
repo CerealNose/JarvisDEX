@@ -1,6 +1,6 @@
 # JarvisDEX · USB desktop
 
-[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](https://github.com/CerealNose/JarvisDEX/releases/latest) [![Release](https://img.shields.io/github/v/release/CerealNose/JarvisDEX)](https://github.com/CerealNose/JarvisDEX/releases/latest) [![Downloads](https://img.shields.io/github/downloads/CerealNose/JarvisDEX/total)](https://github.com/CerealNose/JarvisDEX/releases)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](https://github.com/CerealNose/JarvisDEX/releases/latest) [![Release](https://img.shields.io/github/v/release/CerealNose/JarvisDEX)](https://github.com/CerealNose/JarvisDEX/releases/latest) [![Downloads](https://img.shields.io/github/downloads/CerealNose/JarvisDEX/total)](https://github.com/CerealNose/JarvisDEX/releases) [![Join Jarvis Pocket Works Testers](https://img.shields.io/badge/Join-Jarvis_Pocket_Works_Testers-673AB7?logo=googlegroups&logoColor=white)](https://groups.google.com/g/jarvis-pocket-works-testers)
 
 Open Android apps in resizable windows on your PC over USB. Your phone runs the apps. JarvisDEX provides a desktop, a searchable Start menu, a taskbar and file transfers on your PC.
 
